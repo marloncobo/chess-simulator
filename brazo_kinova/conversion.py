@@ -75,6 +75,16 @@ def centro_casilla_camara(casilla, ancho_m, alto_m):
             (8 - int(casilla[1]) + .5)*alto_m/8)
 
 
+def casilla_de_punto(x_cam, y_cam, ancho_m, alto_m):
+    """Casilla que contiene (x_cam, y_cam); los bordes interiores van a la casilla
+    siguiente, como int(x) en vision_vivo, y el borde exterior a la última."""
+    if not (0 <= x_cam <= ancho_m and 0 <= y_cam <= alto_m):
+        raise ValueError(f'Punto ({x_cam}, {y_cam}) fuera del tablero {ancho_m} × {alto_m} m.')
+    columna = min(7, int(x_cam/(ancho_m/8)))
+    fila = min(7, int(y_cam/(alto_m/8)))
+    return 'abcdefgh'[columna] + str(8 - fila)
+
+
 def casilla_a_base(casilla, base, ancho_m, alto_m, altura_m=0.0):
     """Centro de la casilla en base_link, a altura_m sobre la superficie."""
     return de_camara_a_base(*centro_casilla_camara(casilla, ancho_m, alto_m),

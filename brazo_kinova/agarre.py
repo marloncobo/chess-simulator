@@ -15,6 +15,7 @@ así que origen y destino deben ser casillas vacías. Quitarla de los
 obstáculos o unirla a la pinza se hará en una fase posterior.
 """
 import argparse
+from contextlib import contextmanager
 import json
 import math
 from pathlib import Path
@@ -27,7 +28,7 @@ from rclpy.action import ActionClient
 from rclpy.executors import SingleThreadedExecutor
 from rclpy.signals import SignalHandlerOptions
 
-from conversion import cargar_base, casilla_a_base
+from conversion import cargar_base, casilla_a_base, casilla_de_punto, de_camara_a_base
 from escena_virtual import CONFIG as ESCENA, cargar_config
 from mover_xyz import Brazo, ESPERA_MAX, MENSAJES
 
@@ -58,8 +59,13 @@ def cargar_agarre(ruta=AGARRE):
     return datos
 
 
-def secuencia(origen, destino, escena, base, agarre):
-    """Pasos a→h como (letra, descripción, tipo, valor); tipo: preparar, mover o pinza."""
+def secuencia(origen, destino, escena, base, agarre, origen_cam=None):
+    """Pasos a→h como (letra, descripción, tipo, valor); tipo: preparar, mover o pinza.
+
+    Sin origen_cam se agarra en el centro de la casilla de origen. Con
+    origen_cam=(x_m, y_m), en metros desde a8, se agarra en ese punto detectado,
+    que debe caer dentro de la casilla de origen.
+    """
     if origen == destino:
         raise ValueError('Origen y destino deben ser casillas distintas.')
     if escena['casilla_pieza'] in (origen, destino):
@@ -71,13 +77,26 @@ def secuencia(origen, destino, escena, base, agarre):
     def punto(casilla, altura):
         return casilla_a_base(casilla, base, ancho, alto, altura)
 
+    if origen_cam is None:
+        def tomar(altura):
+            return punto(origen, altura)
+    else:
+        x_cam, y_cam = origen_cam
+        casilla = casilla_de_punto(x_cam, y_cam, ancho, alto)
+        if casilla != origen:
+            raise ValueError(f'El punto detectado ({x_cam:.4f}, {y_cam:.4f}) m cae en {casilla}, '
+                             f'no en {origen}.')
+
+        def tomar(altura):
+            return de_camara_a_base(x_cam, y_cam, base, ancho, alto, altura)
+
     arriba, segura = agarre['aproximacion_m'], agarre['posicion_segura_base_m']
     return [
-        ('a', f'preparar pinza hacia abajo sobre {origen}', 'preparar', punto(origen, arriba)),
+        ('a', f'preparar pinza hacia abajo sobre {origen}', 'preparar', tomar(arriba)),
         ('a', 'abrir pinza', 'pinza', 'abrir'),
-        ('b', f'bajar a la altura de agarre en {origen}', 'mover', punto(origen, agarre['agarre_m'])),
+        ('b', f'bajar a la altura de agarre en {origen}', 'mover', tomar(agarre['agarre_m'])),
         ('c', 'cerrar pinza', 'pinza', 'cerrar'),
-        ('d', f'subir a la aproximación en {origen}', 'mover', punto(origen, arriba)),
+        ('d', f'subir a la aproximación en {origen}', 'mover', tomar(arriba)),
         ('e', f'ir a {destino} a la altura de aproximación', 'mover', punto(destino, arriba)),
         ('f', f'bajar a la altura de colocación en {destino}', 'mover', punto(destino, agarre['colocacion_m'])),
         ('g', 'abrir pinza', 'pinza', 'abrir'),
@@ -134,6 +153,61 @@ def mover_pinza(cliente, posicion, fuerza):
     return caja['resultado']
 
 
+class PasoFallido(RuntimeError):
+    def __init__(self, letra, motivo):
+        super().__init__(f'Paso {letra} falló: {motivo}')
+        self.letra = letra
+
+
+def ejecutar_pasos(brazo, pinza, pasos, agarre):
+    """Ejecuta los pasos en orden; el primero que falla lanza PasoFallido."""
+    for letra, texto, tipo, valor in pasos:
+        print(f'{letra}) {texto}...', flush=True)
+        try:
+            if tipo == 'pinza':
+                abrir = valor == 'abrir'
+                r = mover_pinza(pinza, agarre['pinza_abierta' if abrir else 'pinza_cerrada'],
+                                agarre['fuerza_abrir' if abrir else 'fuerza_cerrar'])
+                print(f'   pinza en {r.position:.3f} (llegó: {r.reached_goal}, frenada: {r.stalled})')
+            else:
+                mover(brazo, valor, preparar=(tipo == 'preparar'))
+                print('   listo')
+        except RuntimeError as error:
+            raise PasoFallido(letra, error) from error
+
+
+@contextmanager
+def sesion_ros():
+    """Brazo y cliente de la pinza listos; al salir cancela y cierra ROS."""
+    # Sin el manejador de rclpy, Ctrl+C llega como KeyboardInterrupt y el
+    # bloque finally pide cancelar el movimiento antes de cerrar ROS.
+    rclpy.init(signal_handler_options=SignalHandlerOptions.NO)
+    brazo = Brazo()
+    pinza = ActionClient(brazo, GripperCommand, PINZA)
+    executor = SingleThreadedExecutor()
+    executor.add_node(brazo)
+    hilo = threading.Thread(target=executor.spin, daemon=True)
+    hilo.start()
+    try:
+        espera = threading.Event()
+        for _ in range(60):
+            if brazo.listo():
+                break
+            espera.wait(1)
+        else:
+            raise RuntimeError('MoveIt no responde. Lanza ./simular_brazo.sh primero.')
+        if not pinza.wait_for_server(timeout_sec=10):
+            raise RuntimeError(f'No aparece el action server de la pinza ({PINZA}).')
+        yield brazo, pinza
+    finally:
+        brazo.cerrando = True
+        brazo.cancelar()
+        executor.shutdown()
+        hilo.join(timeout=2.0)
+        brazo.destroy_node()
+        rclpy.shutdown()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('origen', help='Casilla de origen, por ejemplo c3')
@@ -153,52 +227,25 @@ def main():
         print(f'  {letra}) {texto}: {detalle}')
     if args.mostrar:
         return 0
+    return ejecutar_en_ros(lambda brazo, pinza: ejecutar_pasos(brazo, pinza, pasos, agarre))
 
-    # Sin el manejador de rclpy, Ctrl+C llega como KeyboardInterrupt y el
-    # bloque finally pide cancelar el movimiento antes de cerrar ROS.
-    rclpy.init(signal_handler_options=SignalHandlerOptions.NO)
-    brazo = Brazo()
-    pinza = ActionClient(brazo, GripperCommand, PINZA)
-    executor = SingleThreadedExecutor()
-    executor.add_node(brazo)
-    hilo = threading.Thread(target=executor.spin, daemon=True)
-    hilo.start()
-    letra = '-'
+
+def ejecutar_en_ros(tarea):
+    """Abre la sesión ROS, ejecuta tarea(brazo, pinza) e informa; devuelve el código de salida."""
     try:
-        espera = threading.Event()
-        for _ in range(60):
-            if brazo.listo():
-                break
-            espera.wait(1)
-        else:
-            raise RuntimeError('MoveIt no responde. Lanza ./simular_brazo.sh primero.')
-        if not pinza.wait_for_server(timeout_sec=10):
-            raise RuntimeError(f'No aparece el action server de la pinza ({PINZA}).')
-        for letra, texto, tipo, valor in pasos:
-            print(f'{letra}) {texto}...', flush=True)
-            if tipo == 'pinza':
-                abrir = valor == 'abrir'
-                r = mover_pinza(pinza, agarre['pinza_abierta' if abrir else 'pinza_cerrada'],
-                                agarre['fuerza_abrir' if abrir else 'fuerza_cerrar'])
-                print(f'   pinza en {r.position:.3f} (llegó: {r.reached_goal}, frenada: {r.stalled})')
-            else:
-                mover(brazo, valor, preparar=(tipo == 'preparar'))
-                print('   listo')
-        print('Secuencia completa en simulación. El agarre físico no está simulado.')
+        with sesion_ros() as (brazo, pinza):
+            tarea(brazo, pinza)
+            print('Secuencia completa en simulación. El agarre físico no está simulado.')
         return 0
+    except PasoFallido as error:
+        print(f'{error} Secuencia detenida.')
+        return 1
     except RuntimeError as error:
-        print(f'Paso {letra} falló: {error} Secuencia detenida.')
+        print(f'Paso - falló: {error} Secuencia detenida.')
         return 1
     except KeyboardInterrupt:
         print('Interrumpido; se pidió cancelar el movimiento.')
         return 130
-    finally:
-        brazo.cerrando = True
-        brazo.cancelar()
-        executor.shutdown()
-        hilo.join(timeout=2.0)
-        brazo.destroy_node()
-        rclpy.shutdown()
 
 
 if __name__ == '__main__':
