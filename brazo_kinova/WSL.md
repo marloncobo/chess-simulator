@@ -17,11 +17,19 @@ confirma que ambos obstáculos estén registrados en MoveIt. Para iniciar solo e
 brazo, usa `simular_brazo_wsl.cmd --sin-tablero`.
 
 Edita `escena_virtual.json` y reinicia para cambiar medidas y ubicación. Los
-valores están en metros: tablero de 0.44 m, grosor supuesto de 0.02 m, centro
-en `(0.40, 0, 0)` de `base_link` y superficie a z=0. El caballo se representa
-con un cilindro de 0.06 m de altura y diámetro supuesto de 0.03 m, en `d4`.
-Las filas 1→8 avanzan en +X y las columnas a→h en +Y. Esa ubicación es de prueba,
-no una calibración real ni una garantía de alcance de las 64 casillas.
+valores están en metros: tablero de 0.40 × 0.3975 m (`ancho_tablero_m` = 0.40
+en la dirección a→h, `alto_tablero_m` = 0.3975 en la dirección 1→8, igual que
+en la calibración de la cámara), grosor supuesto de 0.02 m y superficie a z=0.
+El caballo se representa con un cilindro de 0.06 m de altura y diámetro
+supuesto de 0.03 m, en `d4`.
+
+Las filas 1→8 avanzan en +X y las columnas a→h en +Y. Por eso el alto va en X
+y el ancho en Y: la caja del tablero mide `[alto, ancho, grosor]`.
+
+El centro en `(0.28, 0, 0)` de `base_link` (`centro_x_m`, `centro_y_m`) es
+provisional; se medirá en la Fase 2. La orientación de +X respecto a la base
+también es provisional. No es una calibración real ni una garantía de alcance
+de las 64 casillas.
 
 RViz muestra la escena mediante **Tablero y pieza virtual**. No necesitas activar
 MotionPlanning ni la animación de trayectorias. Los obstáculos limitan los

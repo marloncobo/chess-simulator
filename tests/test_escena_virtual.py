@@ -30,18 +30,44 @@ class EscenaTest(unittest.TestCase):
         tablero, pieza = escena.objetos(self.config)
         self.assertEqual(tablero.id, escena.TABLERO)
         self.assertEqual(pieza.id, escena.PIEZA)
-        self.assertEqual(list(tablero.primitives[0].dimensions), [.44, .44, .02])
+        # (X, Y, Z) = [alto 1→8, ancho a→h, grosor]
+        self.assertEqual(list(tablero.primitives[0].dimensions), [.3975, .40, .02])
         self.assertEqual(list(pieza.primitives[0].dimensions), [.06, .015])
         self.assertAlmostEqual(tablero.primitive_poses[0].position.z + .01, 0)
         self.assertAlmostEqual(pieza.primitive_poses[0].position.z - .03, 0)
         self.assertEqual(pieza.operation, CollisionObject.ADD)
 
     def test_casillas_en_su_sistema_de_referencia(self):
+        # Tablero cuadrado de 0.44 m: mismos valores que antes de separar ancho y alto.
+        self.config['ancho_tablero_m'] = self.config['alto_tablero_m'] = .44
         self.assertAlmostEqual(escena.centro_casilla(self.config, 'a1')[0], .2075)
         self.assertAlmostEqual(escena.centro_casilla(self.config, 'h8')[1], .1925)
         x, y = escena.centro_casilla(self.config, 'd4')
         self.assertAlmostEqual(x, .3725)
         self.assertAlmostEqual(y, -.0275)
+
+    def test_esquinas_con_ancho_distinto_de_alto(self):
+        # ancho 0.40 (a→h, eje Y): paso_y = 0.05; alto 0.3975 (1→8, eje X): paso_x = 0.0496875.
+        self.config['ancho_tablero_m'], self.config['alto_tablero_m'] = .40, .3975
+        esperado = {'a1': (.22609375, -.175), 'h1': (.22609375, .175),
+                    'a8': (.57390625, -.175), 'h8': (.57390625, .175)}
+        for casilla, (x, y) in esperado.items():
+            with self.subTest(casilla=casilla):
+                cx, cy = escena.centro_casilla(self.config, casilla)
+                self.assertAlmostEqual(cx, x)
+                self.assertAlmostEqual(cy, y)
+        cuadro = escena.marcas(self.config).markers[0]
+        self.assertAlmostEqual(cuadro.scale.x, .0496875)
+        self.assertAlmostEqual(cuadro.scale.y, .05)
+
+    def test_rechaza_ancho_o_alto_no_positivo(self):
+        for clave in ('ancho_tablero_m', 'alto_tablero_m'):
+            for valor in (0, -.40):
+                with self.subTest(clave=clave, valor=valor), tempfile.TemporaryDirectory() as carpeta:
+                    archivo = Path(carpeta)/'escena.json'
+                    archivo.write_text(json.dumps({**self.config, clave: valor}), encoding='utf-8')
+                    with self.assertRaises(ValueError):
+                        escena.cargar_config(archivo)
 
     def test_marcas_coinciden_con_objeto_colision(self):
         marcas = escena.marcas(self.config).markers
@@ -59,8 +85,10 @@ class EscenaTest(unittest.TestCase):
         self.assertEqual(marcador['Topic']['Durability Policy'], 'Transient Local')
 
     def test_configuracion_invalida(self):
-        for cambio in ({'casilla_pieza': 'j9'}, {'lado_tablero_m': -1},
-                       {'altura_pieza_m': float('nan')}, {'diametro_pieza_m': .1}):
+        # alto 0.2 → casilla de 0.025 m en X, más estrecha que la pieza de 0.03 m.
+        for cambio in ({'casilla_pieza': 'j9'}, {'ancho_tablero_m': -1},
+                       {'altura_pieza_m': float('nan')}, {'diametro_pieza_m': .1},
+                       {'alto_tablero_m': .2}):
             with self.subTest(cambio=cambio), tempfile.TemporaryDirectory() as carpeta:
                 archivo = Path(carpeta)/'escena.json'
                 archivo.write_text(json.dumps({**self.config, **cambio}), encoding='utf-8')

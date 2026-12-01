@@ -122,7 +122,10 @@ class Evaluador:
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--centros', nargs='+', type=float, default=[.28, .30, .32, .34])
-    parser.add_argument('--lados', nargs='+', type=float, default=[.44, .40])
+    # Ancho = dirección a→h (eje Y de la escena); alto = dirección 1→8 (eje X).
+    parser.add_argument('--anchos', nargs='+', type=float, help='Anchos a→h en metros; se combinan en pares con --altos')
+    parser.add_argument('--altos', nargs='+', type=float, help='Altos 1→8 en metros; se combinan en pares con --anchos')
+    parser.add_argument('--lados', nargs='+', type=float, help='Atajo: tablero cuadrado, mismo valor de ancho y alto')
     parser.add_argument('--altura', type=float, default=.18, help='Altura del montaje sobre el tablero, en metros')
     parser.add_argument('--subida', type=float, default=.05)
     parser.add_argument('--sin-pieza', action='store_true', help='Solo en la sesión aislada: mide el tablero vacío')
@@ -135,9 +138,20 @@ def main():
     args = parser.parse_args()
     if not (0 <= args.dominio <= 200 and 2 <= args.intentos <= 32 and 0 < args.tiempo_ik < 1):
         parser.error('Revisa dominio, intentos o tiempo IK.')
-    if (not all(math.isfinite(v) for v in args.centros+args.lados+[args.altura, args.subida])
-            or any(v <= 0 for v in args.lados) or args.altura <= 0 or args.subida <= 0):
-        parser.error('Usa valores finitos y alturas y lados positivos.')
+    if args.lados is not None:
+        if args.anchos is not None or args.altos is not None:
+            parser.error('Usa --lados o --anchos/--altos, no ambos.')
+        args.anchos = args.altos = args.lados
+    elif args.anchos is None and args.altos is None:
+        # Sin opciones de tamaño se evalúan las medidas de escena_virtual.json.
+        base = cargar_config(CONFIG)
+        args.anchos, args.altos = [base['ancho_tablero_m']], [base['alto_tablero_m']]
+    elif args.anchos is None or args.altos is None or len(args.anchos) != len(args.altos):
+        parser.error('--anchos y --altos deben tener la misma cantidad de valores.')
+    medidas = list(zip(args.anchos, args.altos))
+    if (not all(math.isfinite(v) for v in args.centros+args.anchos+args.altos+[args.altura, args.subida])
+            or any(v <= 0 for v in args.anchos+args.altos) or args.altura <= 0 or args.subida <= 0):
+        parser.error('Usa valores finitos y alturas, anchos y altos positivos.')
     if args.dominio == int(os.environ.get('ROS_DOMAIN_ID', '73')):
         parser.error('El dominio de evaluación debe ser diferente del de la sesión actual.')
     args.salida.parent.mkdir(parents=True, exist_ok=True)
@@ -165,14 +179,15 @@ def main():
                     raise RuntimeError(f'No inició la sesión aislada. Consulta {log_path}')
         if proceso.poll() is not None:
             raise RuntimeError(f'El lanzador terminó. Consulta {log_path}')
-        for lado in args.lados:
+        for ancho, alto in medidas:
             for centro in args.centros:
                 config = cargar_config(CONFIG)
-                config['lado_tablero_m'], config['centro_x_m'] = lado, centro
+                config['ancho_tablero_m'], config['alto_tablero_m'] = ancho, alto
+                config['centro_x_m'] = centro
                 evaluador.escena(config, args.sin_pieza)
                 evaluador.anterior = [0.0]*6
-                comparacion = {'lado_m': lado, 'centro_x_m': centro, 'casillas': []}
-                print(f'Evaluando tablero {lado:.2f} m, centro {centro:.3f} m...', flush=True)
+                comparacion = {'ancho_m': ancho, 'alto_m': alto, 'centro_x_m': centro, 'casillas': []}
+                print(f'Evaluando tablero {ancho:.4f} × {alto:.4f} m, centro {centro:.3f} m...', flush=True)
                 for fila in range(1, 9):
                     for letra in 'abcdefgh':
                         casilla = f'{letra}{fila}'
@@ -195,7 +210,7 @@ def main():
                     comparacion['subida_bajada_recta'] = sum(v.get('vertical', {}).get('completa', False) for v in c)
                 informe['comparaciones'].append(comparacion)
                 args.salida.write_text(json.dumps(informe, ensure_ascii=False, indent=2), encoding='utf-8')
-                print(f"RESUMEN lado={lado:.2f} centro={centro:.3f}: agarre {comparacion['agarre_valido']}/64; ambas {comparacion['ambas_posturas_validas']}/64; vertical {comparacion.get('subida_bajada_recta', 'no comprobada')}", flush=True)
+                print(f"RESUMEN ancho={ancho:.4f} alto={alto:.4f} centro={centro:.3f}: agarre {comparacion['agarre_valido']}/64; ambas {comparacion['ambas_posturas_validas']}/64; vertical {comparacion.get('subida_bajada_recta', 'no comprobada')}", flush=True)
         print(f'Resultados guardados: {args.salida}', flush=True)
     finally:
         node.destroy_node()

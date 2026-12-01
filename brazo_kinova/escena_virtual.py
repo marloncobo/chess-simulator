@@ -23,18 +23,24 @@ TABLERO = 'semillero_tablero_virtual'
 PIEZA = 'semillero_pieza_virtual'
 CONFIG = Path(__file__).with_name('escena_virtual.json')
 
+# Convención de medidas, igual que chess_simulator/coordenadas_tablero.py:
+#   ancho_tablero_m: dirección a→h (columnas) → eje +Y de base_link.
+#   alto_tablero_m:  dirección 1→8 (filas)    → eje +X de base_link.
+# Por eso paso_x = alto/8, paso_y = ancho/8 y la caja mide [alto, ancho, grosor].
+# El centro y la orientación de +X respecto a la base son provisionales (Fase 2).
+
 
 def cargar_config(ruta):
     config = json.loads(Path(ruta).read_text(encoding='utf-8'))
-    for clave in ('lado_tablero_m', 'centro_x_m', 'centro_y_m', 'superficie_z_m',
+    for clave in ('ancho_tablero_m', 'alto_tablero_m', 'centro_x_m', 'centro_y_m', 'superficie_z_m',
                   'grosor_tablero_m', 'altura_pieza_m', 'diametro_pieza_m'):
         valor = config[clave]
         if isinstance(valor, bool) or not isinstance(valor, (int, float)) or not math.isfinite(valor):
             raise ValueError(f'{clave} debe ser un número finito en metros.')
-    for clave in ('lado_tablero_m', 'grosor_tablero_m', 'altura_pieza_m', 'diametro_pieza_m'):
+    for clave in ('ancho_tablero_m', 'alto_tablero_m', 'grosor_tablero_m', 'altura_pieza_m', 'diametro_pieza_m'):
         if config[clave] <= 0:
             raise ValueError(f'{clave} debe ser mayor que cero.')
-    if config['diametro_pieza_m'] >= config['lado_tablero_m']/8:
+    if config['diametro_pieza_m'] >= min(config['ancho_tablero_m'], config['alto_tablero_m'])/8:
         raise ValueError('La pieza debe ser más estrecha que una casilla.')
     casilla = config['casilla_pieza']
     if not isinstance(casilla, str) or len(casilla) != 2 or casilla[0] not in 'abcdefgh' or casilla[1] not in '12345678':
@@ -42,11 +48,16 @@ def cargar_config(ruta):
     return config
 
 
+def pasos(config):
+    """(paso_x, paso_y): filas 1→8 recorren el alto en X; columnas a→h el ancho en Y."""
+    return config['alto_tablero_m']/8, config['ancho_tablero_m']/8
+
+
 def centro_casilla(config, casilla):
     """Filas 1→8 avanzan en +X; columnas a→h avanzan en +Y de la base."""
-    paso = config['lado_tablero_m']/8
-    return (config['centro_x_m'] + (int(casilla[1])-4.5)*paso,
-            config['centro_y_m'] + ('abcdefgh'.index(casilla[0])-3.5)*paso)
+    paso_x, paso_y = pasos(config)
+    return (config['centro_x_m'] + (int(casilla[1])-4.5)*paso_x,
+            config['centro_y_m'] + ('abcdefgh'.index(casilla[0])-3.5)*paso_y)
 
 
 def pose(x, y, z):
@@ -61,7 +72,8 @@ def objetos(config):
     tablero.id, tablero.header.frame_id = TABLERO, FRAME
     caja = SolidPrimitive()
     caja.type = SolidPrimitive.BOX
-    caja.dimensions = [float(config['lado_tablero_m'])]*2 + [float(config['grosor_tablero_m'])]
+    caja.dimensions = [float(config['alto_tablero_m']), float(config['ancho_tablero_m']),
+                       float(config['grosor_tablero_m'])]
     tablero.primitives = [caja]
     tablero.primitive_poses = [pose(config['centro_x_m'], config['centro_y_m'],
                                      config['superficie_z_m']-config['grosor_tablero_m']/2)]
@@ -91,7 +103,7 @@ def marcas(config):
         resultado.markers.append(m)
         return m
 
-    paso = config['lado_tablero_m']/8
+    paso_x, paso_y = pasos(config)
     z = config['superficie_z_m']
     for fila in range(8):
         for columna in range(8):
@@ -99,7 +111,7 @@ def marcas(config):
             x, y = centro_casilla(config, casilla)
             color = (0.83, 0.74, 0.58, 1.0) if (fila+columna)%2 else (0.22, 0.14, 0.09, 1.0)
             agregar(Marker.CUBE, pose(x, y, z-config['grosor_tablero_m']/2),
-                    (paso, paso, float(config['grosor_tablero_m'])), color)
+                    (paso_x, paso_y, float(config['grosor_tablero_m'])), color)
     x, y = centro_casilla(config, config['casilla_pieza'])
     agregar(Marker.CYLINDER, pose(x, y, z+config['altura_pieza_m']/2),
             (float(config['diametro_pieza_m']), float(config['diametro_pieza_m']),
