@@ -154,3 +154,21 @@ Cerrar la interfaz solicita cancelar; no sustituye una parada de emergencia.
 
 La ventana se cierra con la X, `Ctrl + C` o `Ctrl + Z`. La simulación se cierra
 con `Ctrl + C` en la terminal 1.
+
+
+## Versiones probadas (Ubuntu 22.04, ROS 2 Humble)
+
+Esta combinación fue probada en RViz con la simulación y la ventana XYZ:
+
+| Paquete | Versión |
+|---|---|
+| ros-humble-moveit-core | 2.5.10 |
+| ros-humble-moveit-msgs | 2.2.3 |
+| ros-humble-geometric-shapes | 2.3.4 |
+
+Con versiones anteriores, `move_group` se cerraba al planificar o no arrancaba
+(librería `libgeometric_shapes.so.2.3.4` no encontrada). Si actualizas ROS,
+conserva estas tres versiones juntas.
+
+Alcance observado en la simulación: X = 0.32 m, Y = 0.42 m se alcanza.
+X = 0.80 m no se alcanza con la pinza hacia abajo; la ventana lo rechaza sin mover el brazo.
