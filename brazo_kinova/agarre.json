@@ -1,0 +1,14 @@
+{
+  "estado": "provisional",
+  "nota": "Valores provisionales para probar la secuencia en RViz, no validados para agarrar piezas. Las alturas son del montaje de la pinza (end_effector_link) sobre la superficie del tablero, no de las puntas de los dedos.",
+  "nota_altura_pieza": "Para una pieza de 6 cm las puntas deben quedar a unos 3 cm del tablero. Las puntas (tool_frame) están 0.130 m por debajo del montaje, así que el montaje iría cerca de 0.16 m. Se revisará antes de agarrar piezas.",
+  "aproximacion_m": 0.23,
+  "agarre_m": 0.18,
+  "colocacion_m": 0.18,
+  "posicion_segura_base_m": {"x": 0.25, "y": 0.0, "z": 0.30},
+  "nota_pinza": "Valores medidos en el robot real (cinematica_local/move_a_to_b.py). Comando = ángulo de right_finger_bottom_joint en radianes; rango del URDF de 0.0 a 0.96.",
+  "pinza_abierta": 0.55,
+  "pinza_cerrada": 0.90,
+  "fuerza_abrir": 50.0,
+  "fuerza_cerrar": 40.0
+}

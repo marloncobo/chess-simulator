@@ -1,0 +1,7 @@
+{
+  "estado": "provisional",
+  "nota": "Valores provisionales derivados de escena_virtual.json (centro 0.28, 0.0; superficie 0.0; tablero 0.40 x 0.3975). Se reemplazan con medidas reales en la Fase 2.",
+  "esquina_a8_en_base_m": {"x": 0.47875, "y": -0.20, "z": 0.0},
+  "rotacion_z_grados": 90,
+  "orientacion": "provisional: giro de 90 grados alrededor de Z. X de la cámara (a8→h8) = +Y de base_link; Y de la cámara (a8→a1) = -X de base_link."
+}
