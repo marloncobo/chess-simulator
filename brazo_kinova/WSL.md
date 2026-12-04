@@ -20,8 +20,8 @@ Edita `escena_virtual.json` y reinicia para cambiar la escena. La posición y
 el tamaño del tablero no se escriben ahí: salen de la referencia medida en
 `base_tablero.json` (ver [Coordenadas de las casillas](README.md#coordenadas-de-las-casillas)).
 El tablero es de 0.40 × 0.40 m (casillas de 5 cm), con grosor supuesto de
-0.02 m. La superficie (`superficie_z_m` = −0.137) es una **estimación**: con el
-agarre en Y = 0.013 las puntas de la pinza quedan 0.130 m más abajo, y se
+0.02 m. La superficie (`superficie_z_m` = −0.02) es una **estimación**: con el
+agarre en Y = 0.13 las puntas de la pinza quedan 0.130 m más abajo, y se
 supone que tocan la pieza unos 2 cm sobre el tablero. Mide la altura real del
 tablero respecto a la base y corrígela. El caballo se representa con un
 cilindro de 0.06 m de altura y diámetro supuesto de 0.03 m, en `d4`.

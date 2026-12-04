@@ -63,9 +63,9 @@ class CicloTest(unittest.TestCase):
     def test_plan_e4_a_e5_va_al_centro_de_las_casillas(self):
         plan = ciclo.planificar(self.leer({'piezas': [E4]}), 'e4', 'e5')
         self.assertEqual([p[0] for p in plan.pasos], list('aabcdefghh'))
-        for o, e in zip(plan.pasos[2][3], (.35, .025, .013)):     # b) bajar a agarrar
+        for o, e in zip(plan.pasos[2][3], (.35, .025, .13)):      # b) bajar a agarrar
             self.assertAlmostEqual(o, e)
-        for o, e in zip(plan.pasos[6][3], (.30, .025, .013)):     # f) bajar a colocar
+        for o, e in zip(plan.pasos[6][3], (.30, .025, .13)):      # f) bajar a colocar
             self.assertAlmostEqual(o, e)
         self.assertEqual(plan.avisos, [])
         _, salida = self.silencio(ciclo.imprimir_plan, plan)

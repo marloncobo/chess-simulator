@@ -189,8 +189,10 @@ brazo, así que los errores no se acumulan de un movimiento a otro.
 Para ver cualquier casilla (sin ROS): `python3 brazo_kinova/conversion.py e4 h1`.
 Sin argumentos imprime las 64.
 
-Alturas (Y de la GUI) en `agarre.json`: agarre y colocación en 0.013 (medido),
-aproximación en 0.113 (provisional, 10 cm más arriba para pasar sobre las piezas).
+Alturas (Y de la GUI) en `agarre.json`: agarre y colocación en 0.13 y
+aproximación en 0.23 (10 cm más arriba, para pasar sobre las piezas).
+**Altura mínima: Y = 0.13.** `agarre.py` rechaza cualquier altura menor, tanto en
+`agarre.json` como en cualquier paso de la secuencia, antes de mover el brazo.
 
 ## Ciclo cámara → brazo
 

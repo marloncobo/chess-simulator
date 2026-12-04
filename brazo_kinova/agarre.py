@@ -29,7 +29,10 @@ from escena_virtual import CONFIG as ESCENA, cargar_config
 AGARRE = Path(__file__).with_name('agarre.json')
 PINZA = '/gen3_lite_2f_gripper_controller/gripper_cmd'
 RANGO_PINZA = (0.0, 0.96)   # right_finger_bottom_joint en el URDF del Gen3 Lite 2F
-RANGO_ALTURA = (-0.30, 0.60)  # Y de la GUI admitida para las alturas de agarre.json
+# Y de la GUI admitida. Ningún punto de la secuencia puede quedar por debajo de
+# ALTURA_MINIMA_Y: más abajo el brazo baja demasiado en el robot real.
+ALTURA_MINIMA_Y = 0.13
+RANGO_ALTURA = (ALTURA_MINIMA_Y, 0.60)
 
 
 def cargar_agarre(ruta=AGARRE):
@@ -43,8 +46,13 @@ def cargar_agarre(ruta=AGARRE):
     if not all(not isinstance(v, bool) and isinstance(v, (int, float)) and math.isfinite(v) for v in numeros):
         raise ValueError('agarre.json: todos los valores deben ser números finitos.')
     for clave in ('aproximacion_y', 'agarre_y', 'colocacion_y'):
-        if not RANGO_ALTURA[0] <= datos[clave] <= RANGO_ALTURA[1]:
+        if datos[clave] < ALTURA_MINIMA_Y:
+            raise ValueError(f'{clave} = {datos[clave]} está por debajo de la altura mínima '
+                             f'permitida (Y = {ALTURA_MINIMA_Y}).')
+        if datos[clave] > RANGO_ALTURA[1]:
             raise ValueError(f'{clave} fuera del rango admitido {RANGO_ALTURA} m.')
+    if datos['posicion_segura_base_m']['z'] < ALTURA_MINIMA_Y:
+        raise ValueError(f'La posición segura está por debajo de la altura mínima (Y = {ALTURA_MINIMA_Y}).')
     if datos['aproximacion_y'] <= max(datos['agarre_y'], datos['colocacion_y']):
         raise ValueError('La aproximación debe estar por encima del agarre y la colocación.')
     for clave in ('pinza_abierta', 'pinza_cerrada'):
@@ -76,7 +84,7 @@ def secuencia(origen, destino, escena, base, agarre):
         return casilla_a_base(casilla, base, agarre[clave])
 
     segura = agarre['posicion_segura_base_m']
-    return [
+    pasos = [
         ('a', f'preparar pinza hacia abajo sobre {origen}', 'preparar', punto(origen, 'aproximacion_y')),
         ('a', 'abrir pinza', 'pinza', 'abrir'),
         ('b', f'bajar a la altura de agarre en {origen}', 'mover', punto(origen, 'agarre_y')),
@@ -88,6 +96,12 @@ def secuencia(origen, destino, escena, base, agarre):
         ('h', f'subir a la aproximación en {destino}', 'mover', punto(destino, 'aproximacion_y')),
         ('h', 'volver a la posición segura', 'mover', (segura['x'], segura['y'], segura['z'])),
     ]
+    # Última barrera antes del brazo: la altura es z en base_link (Y de la GUI).
+    for letra, texto, tipo, valor in pasos:
+        if tipo != 'pinza' and valor[2] < ALTURA_MINIMA_Y - 1e-9:
+            raise ValueError(f'Paso {letra} ({texto}) bajaría a Y = {valor[2]:.3f}, por debajo de '
+                             f'la altura mínima permitida (Y = {ALTURA_MINIMA_Y}).')
+    return pasos
 
 
 def formato_punto(valor):
