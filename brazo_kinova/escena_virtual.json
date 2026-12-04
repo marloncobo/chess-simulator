@@ -1,0 +1,9 @@
+{
+  "nota": "Posición y tamaño del tablero: salen de base_tablero.json (referencia medida, casillas de 5 cm).",
+  "superficie_z_m": -0.02,
+  "nota_superficie": "Estimada, no medida: con el agarre en Y = 0.13 (agarre.json) las puntas de la pinza quedan 0.130 m más abajo (Y = 0.0); se supone que tocan la pieza 2 cm sobre el tablero. Medir la altura real del tablero respecto a la base y corregir.",
+  "grosor_tablero_m": 0.02,
+  "casilla_pieza": "d4",
+  "altura_pieza_m": 0.06,
+  "diametro_pieza_m": 0.03
+}

@@ -6,6 +6,7 @@ import multiprocessing as mp
 import threading
 import time
 import unittest
+from unittest.mock import patch
 
 import cv2
 import numpy as np
@@ -39,6 +40,20 @@ class PruebasConfiguracion(unittest.TestCase):
         for caso in casos:
             with self.subTest(caso=caso), contextlib.redirect_stderr(io.StringIO()):
                 with self.assertRaises(SystemExit):
+                    argumentos(caso)
+
+    def test_guardar_deteccion_requiere_detectar_y_carpeta(self):
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as directorio:
+            ruta = Path(directorio)/"deteccion.json"
+            with patch("pathlib.Path.is_file", return_value=True):
+                args = argumentos(["--detectar", "--guardar-deteccion", str(ruta)])
+            self.assertEqual(args.guardar_deteccion, ruta)
+            for caso in (["--guardar-deteccion", str(ruta)],
+                         ["--detectar", "--guardar-deteccion", str(Path(directorio)/"no"/"d.json")]):
+                with self.subTest(caso=caso), patch("pathlib.Path.is_file", return_value=True), \
+                        contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
                     argumentos(caso)
 
     def test_desfase_no_usa_imagen_antigua_o_desconectada(self):

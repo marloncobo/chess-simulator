@@ -13,6 +13,8 @@ metricas/v1-4/weights/
 # Configuración y datos producidos localmente
 /config/*.json
 /datos/observacion.json
+/datos/deteccion_brazo.json
 /resultados/*.csv
 /resultados/*.jpg
 /resultados/*.png
+/resultados/precision_calibracion*.json

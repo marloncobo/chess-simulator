@@ -1,0 +1,6 @@
+{
+  "estado": "medido",
+  "nota": "Referencia medida en el robot real con la GUI de mover_xyz.py (montaje de la pinza). La línea entre las columnas d y e está alineada con la base (Z = 0) y la fila 8 es la más próxima a la base, con su centro en X = 0.15. De ahí, el centro de a8 queda en X = 0.15, Z = -0.175. Casillas de 5 x 5 cm.",
+  "referencia": {"casilla": "a8", "x": 0.15, "z": -0.175},
+  "lado_casilla_m": 0.05
+}
