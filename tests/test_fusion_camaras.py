@@ -1,3 +1,6 @@
+import contextlib
+import io
+import json
 import tempfile
 import time
 from pathlib import Path
@@ -10,6 +13,7 @@ import numpy as np
 
 from chess_simulator.fusion_camaras import fusionar, observar_vista, par_valido
 from chess_simulator.seguimiento import Observacion, SeguimientoPorCasilla
+from chess_simulator.exportar_deteccion import ExportadorPosicion
 from herramientas.deteccion_doble import SesionDoble, guardar, cargar, punto_original
 
 
@@ -172,6 +176,25 @@ class PruebasSesion(unittest.TestCase):
             sesion.recibir({"revision": sesion.revision, "vistas": vistas, "inferencia": .05}, ahora)
         self.assertEqual(sesion.seguimiento.posicion[7][0], "T")
         self.assertEqual(sesion.dibujar(ahora).shape, (930, 1280, 3))
+
+    def test_guarda_la_deteccion_para_el_brazo_cuando_se_confirma(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ruta = Path(tmp)/"deteccion_brazo.json"
+            sesion = self.sesion()
+            sesion.exportador = ExportadorPosicion(ruta)
+            salida = io.StringIO()
+            with contextlib.redirect_stdout(salida):
+                for i in range(5):
+                    ahora = time.monotonic() + i*.3
+                    vistas = [{**c.estado, "instante": ahora, "detecciones": [deteccion(50, 750)]}
+                              for c in sesion.camaras]
+                    for c in sesion.camaras:
+                        c.estado["instante"] = ahora
+                    sesion.recibir({"revision": sesion.revision, "vistas": vistas, "inferencia": .05}, ahora)
+            datos = json.loads(ruta.read_text(encoding="utf-8"))
+            self.assertIn({"tipo": "T", "color": "BLANCA", "casilla": "a1"}, datos["piezas"])
+            self.assertEqual(datos["fuente"], "dos_camaras")
+            self.assertIn("Detección guardada", salida.getvalue())
 
 
 if __name__ == "__main__":

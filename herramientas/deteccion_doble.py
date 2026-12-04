@@ -14,6 +14,7 @@ from chess_simulator.rutas import CONFIG
 from chess_simulator.seguimiento import SeguimientoPorCasilla
 from chess_simulator.vision_vivo import homografia
 from chess_simulator.diagnostico import diagnosticar
+from chess_simulator.exportar_deteccion import ExportadorPosicion
 from herramientas.panel_diagnostico import panel_inferior, panel_ayuda
 
 
@@ -65,6 +66,9 @@ class SesionDoble:
         self.mensaje = "Pulse 1 y calibre la camara 1; despues pulse 2 para la camara 2"
         self.movimiento = "Sin movimientos confirmados"
         self.inferencia = 0.
+        ruta = getattr(args, "guardar_deteccion", None)
+        # Solo con --guardar-deteccion: JSON para brazo_kinova/ciclo.py.
+        self.exportador = ExportadorPosicion(ruta) if ruta is not None else None
 
     def invalidar(self):
         self.revision += 1
@@ -179,6 +183,13 @@ class SesionDoble:
             self.movimiento = movimiento.texto()
             print(self.movimiento, flush=True)
         self.mensaje = self.seguimiento.estado
+        if self.exportador is not None:
+            try:
+                aviso = self.exportador.procesar(self.seguimiento, self.secuencia)
+            except (OSError, ValueError) as error:
+                aviso = f"Detección no guardada: {error}"
+            if aviso:
+                print(aviso, flush=True)
         return True
 
     def dibujar(self, ahora):

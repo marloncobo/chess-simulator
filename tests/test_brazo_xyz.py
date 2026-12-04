@@ -249,6 +249,48 @@ class SolicitudTest(unittest.TestCase):
         self.node.cartesiano.call_async.assert_not_called()
         self.node.cliente.send_goal_async.assert_not_called()
 
+    def pinza_responde(self, estado, reached_goal=True, stalled=False, posicion=.9):
+        self.node.pinza = Mock()
+        self.node.pinza.server_is_ready.return_value = True
+        resultado = SimpleNamespace(status=estado, result=SimpleNamespace(
+            position=posicion, reached_goal=reached_goal, stalled=stalled))
+        manejador = Mock(accepted=True)
+        manejador.get_result_async.return_value = self.listo(resultado)
+        self.node.pinza.send_goal_async.return_value = self.listo(manejador)
+
+    def test_pinza_envia_posicion_y_fuerza_sin_mover_el_brazo(self):
+        self.pinza_responde(modulo.GoalStatus.STATUS_SUCCEEDED)
+        self.node.mover_pinza(modulo.PINZA_CERRADA, modulo.FUERZA_CERRAR, self.resultados.append)
+        meta = self.node.pinza.send_goal_async.call_args.args[0]
+        self.assertEqual((meta.command.position, meta.command.max_effort), (.90, 40.0))
+        self.assertEqual(self.resultados, [('Pinza en 0.900.', True)])
+        self.assertFalse(self.node.ocupado)
+        self.node.cliente.send_goal_async.assert_not_called()
+        self.node.ejecutor.send_goal_async.assert_not_called()
+
+    def test_pinza_frenada_por_una_pieza_cuenta_como_exito(self):
+        self.pinza_responde(modulo.GoalStatus.STATUS_SUCCEEDED, reached_goal=False, stalled=True, posicion=.7)
+        self.node.mover_pinza(modulo.PINZA_CERRADA, modulo.FUERZA_CERRAR, self.resultados.append)
+        texto, exito = self.resultados[0]
+        self.assertTrue(exito)
+        self.assertIn('sujetando', texto)
+
+    def test_pinza_sin_controlador_o_abortada_informa_error(self):
+        self.node.pinza = Mock()
+        self.node.pinza.server_is_ready.return_value = False
+        self.node.mover_pinza(modulo.PINZA_ABIERTA, modulo.FUERZA_ABRIR, self.resultados.append)
+        self.assertEqual(self.resultados[0][1], False)
+        self.node.pinza.send_goal_async.assert_not_called()
+        self.pinza_responde(modulo.GoalStatus.STATUS_ABORTED)
+        self.node.mover_pinza(modulo.PINZA_ABIERTA, modulo.FUERZA_ABRIR, self.resultados.append)
+        self.assertEqual(self.resultados[1][1], False)
+        self.assertFalse(self.node.ocupado)
+
+    def test_valores_de_pinza_dentro_del_rango_del_urdf(self):
+        for valor in (modulo.PINZA_ABIERTA, modulo.PINZA_CERRADA):
+            self.assertTrue(0.0 <= valor <= 0.96)
+        self.assertLess(modulo.PINZA_ABIERTA, modulo.PINZA_CERRADA)
+
 
 if __name__ == '__main__':
     unittest.main()

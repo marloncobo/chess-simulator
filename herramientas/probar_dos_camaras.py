@@ -63,6 +63,9 @@ def argumentos(argv=None):
     parser.add_argument("--tablero", type=Path, help="Perfil físico compartido por ambas cámaras")
     parser.add_argument("--contexto-calibracion", help="Identificador de montaje/lente/zoom/recorte")
     parser.add_argument("--max-discrepancia-m", type=float, help="Tolerancia de discrepancia entre apoyos, en metros")
+    parser.add_argument("--guardar-deteccion", type=Path,
+                        help="JSON para brazo_kinova/ciclo.py con la posición confirmada del tablero "
+                             "(requiere --detectar); se reescribe cada vez que cambia")
     args = parser.parse_args(argv)
     args.tablero_fisico = None
     if args.tablero:
@@ -76,6 +79,11 @@ def argumentos(argv=None):
     if args.max_discrepancia_m is not None:
         if not args.tablero or not math.isfinite(args.max_discrepancia_m) or args.max_discrepancia_m < 0:
             parser.error("--max-discrepancia-m requiere --tablero y un número finito no negativo")
+    if args.guardar_deteccion is not None:
+        if not args.detectar:
+            parser.error("--guardar-deteccion requiere --detectar")
+        if not args.guardar_deteccion.parent.is_dir():
+            parser.error(f"No existe la carpeta de {args.guardar_deteccion}")
     if args.sources[0] == args.sources[1]:
         parser.error("Indique dos fuentes distintas")
     if args.ancho <= 0 or args.alto <= 0:

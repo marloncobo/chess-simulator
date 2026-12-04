@@ -16,25 +16,24 @@ También inicia el tablero virtual y una pieza provisional. Antes de abrir la GU
 confirma que ambos obstáculos estén registrados en MoveIt. Para iniciar solo el
 brazo, usa `simular_brazo_wsl.cmd --sin-tablero`.
 
-Edita `escena_virtual.json` y reinicia para cambiar medidas y ubicación. Los
-valores están en metros: tablero de 0.40 × 0.3975 m (`ancho_tablero_m` = 0.40
-en la dirección a→h, `alto_tablero_m` = 0.3975 en la dirección 1→8, igual que
-en la calibración de la cámara), grosor supuesto de 0.02 m y superficie a z=0.
-El caballo se representa con un cilindro de 0.06 m de altura y diámetro
-supuesto de 0.03 m, en `d4`.
+Edita `escena_virtual.json` y reinicia para cambiar la escena. La posición y
+el tamaño del tablero no se escriben ahí: salen de la referencia medida en
+`base_tablero.json` (ver [Coordenadas de las casillas](README.md#coordenadas-de-las-casillas)).
+El tablero es de 0.40 × 0.40 m (casillas de 5 cm), con grosor supuesto de
+0.02 m. La superficie (`superficie_z_m` = −0.137) es una **estimación**: con el
+agarre en Y = 0.013 las puntas de la pinza quedan 0.130 m más abajo, y se
+supone que tocan la pieza unos 2 cm sobre el tablero. Mide la altura real del
+tablero respecto a la base y corrígela. El caballo se representa con un
+cilindro de 0.06 m de altura y diámetro supuesto de 0.03 m, en `d4`.
 
-Las filas 1→8 avanzan en +X y las columnas a→h en +Y. Por eso el alto va en X
-y el ancho en Y: la caja del tablero mide `[alto, ancho, grosor]`.
-
-El centro en `(0.28, 0, 0)` de `base_link` (`centro_x_m`, `centro_y_m`) es
-provisional; se medirá en la Fase 2. La orientación de +X respecto a la base
-también es provisional. No es una calibración real ni una garantía de alcance
-de las 64 casillas.
+La fila 8 es la más próxima a la base: las filas 8→1 avanzan en +X y las
+columnas a→h en +Y de `base_link`. Por eso la caja del tablero mide
+`[alto, ancho, grosor]`.
 
 RViz muestra la escena mediante **Tablero y pieza virtual**. No necesitas activar
 MotionPlanning ni la animación de trayectorias. Los obstáculos limitan los
-movimientos: no intentes bajar el montaje a z=0, pues los dedos penetrarían
-el tablero. Todavía no hay apertura/cierre, agarre ni unión de la pieza al brazo.
+movimientos. La pinza abre y cierra, pero la pieza no se une al brazo en la
+simulación.
 
 Para añadir la escena a una sesión ROS iniciada manualmente, carga sus entornos
 y el mismo `ROS_DOMAIN_ID` en Ubuntu, y ejecuta `python3 brazo_kinova/escena_virtual.py`

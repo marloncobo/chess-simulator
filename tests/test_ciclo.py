@@ -9,34 +9,24 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
 
-from chess_simulator.coordenadas_tablero import TableroFisico
-
+# Planificar no necesita ROS: los módulos de ROS se importan solo al mover.
+carpeta = Path(__file__).resolve().parents[1]/'brazo_kinova'
+sys.path.insert(0, str(carpeta))
 try:
-    from control_msgs.action import GripperCommand  # noqa: F401
-except ImportError:
-    ROS = False
-else:
-    ROS = True
-    carpeta = Path(__file__).resolve().parents[1]/'brazo_kinova'
-    sys.path.insert(0, str(carpeta))
-    try:
-        spec = importlib.util.spec_from_file_location('ciclo', carpeta/'ciclo.py')
-        ciclo = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(ciclo)
-    finally:
-        sys.path.pop(0)
+    spec = importlib.util.spec_from_file_location('ciclo', carpeta/'ciclo.py')
+    ciclo = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(ciclo)
+finally:
+    sys.path.pop(0)
 
-ANCHO, ALTO = .40, .3975
-# Centro de c3 según TableroFisico(.40, .3975): (2.5·.05, 5.5·.0496875).
-C3 = {'tipo': 'C', 'color': 'BLANCA', 'casilla': 'c3', 'x_m': .125, 'y_m': .27328125}
+E4 = {'tipo': 'P', 'color': 'BLANCA', 'casilla': 'e4'}
 PINZA_OK = SimpleNamespace(position=.55, reached_goal=True, stalled=False)
 
 
-@unittest.skipUnless(ROS, 'Requiere ROS Humble')
 class CicloTest(unittest.TestCase):
     def leer(self, datos):
-        with tempfile.TemporaryDirectory() as carpeta:
-            archivo = Path(carpeta)/'deteccion.json'
+        with tempfile.TemporaryDirectory() as directorio:
+            archivo = Path(directorio)/'deteccion.json'
             archivo.write_text(json.dumps(datos), encoding='utf-8')
             return ciclo.leer_deteccion(archivo)
 
@@ -46,66 +36,66 @@ class CicloTest(unittest.TestCase):
             resultado = funcion(*args, **kwargs)
         return resultado, salida.getvalue()
 
-    def test_ejemplo_es_coherente_con_coordenadas_tablero(self):
-        piezas = ciclo.leer_deteccion(ciclo.ESCENA.with_name('deteccion_ejemplo.json'))
-        self.assertEqual(piezas, [C3])
-        x, y = TableroFisico('real', ANCHO, ALTO).centro('c3')
-        self.assertAlmostEqual(piezas[0]['x_m'], x)
-        self.assertAlmostEqual(piezas[0]['y_m'], y)
+    def test_ejemplo_de_dos_camaras(self):
+        deteccion = ciclo.leer_deteccion(ciclo.ESCENA.with_name('deteccion_ejemplo.json'))
+        self.assertEqual(deteccion.piezas, [E4, {'tipo': 'C', 'color': 'NEGRA', 'casilla': 'c6'}])
+        self.assertEqual(deteccion.dudosas, frozenset())
+
+    def test_acepta_la_lista_de_una_camara_e_ignora_x_m(self):
+        deteccion = self.leer([{**E4, 'x_m': .2, 'y_m': .2}])
+        self.assertEqual(deteccion.piezas, [E4])
 
     def test_json_invalido(self):
-        sin_y = {k: v for k, v in C3.items() if k != 'y_m'}
         casos = {
-            'no es lista': {'piezas': [C3]},
-            'falta campo': [sin_y],
-            'casilla inválida': [{**C3, 'casilla': 'i9'}],
-            'fuera del tablero': [{**C3, 'x_m': .41}],
-            'negativo': [{**C3, 'y_m': -.01}],
-            'nan': [{**C3, 'x_m': float('nan')}],
-            'punto en otra casilla': [{**C3, 'x_m': .16}],
-            'tipo': [{**C3, 'tipo': 'X'}],
-            'color': [{**C3, 'color': 'ROJA'}],
-            'dos en la misma casilla': [C3, {**C3, 'tipo': 'P'}],
+            'no es lista': {'otra': [E4]},
+            'falta campo': [{'tipo': 'P', 'casilla': 'e4'}],
+            'casilla inválida': [{**E4, 'casilla': 'i9'}],
+            'tipo': [{**E4, 'tipo': 'X'}],
+            'color': [{**E4, 'color': 'ROJA'}],
+            'dos en la misma casilla': [E4, {**E4, 'tipo': 'C'}],
+            'dudosa inválida': {'piezas': [E4], 'dudosas': ['z0']},
+            'dudosas no es lista': {'piezas': [E4], 'dudosas': 'e5'},
         }
         for nombre, datos in casos.items():
             with self.subTest(nombre), self.assertRaises(ValueError):
                 self.leer(datos)
 
-    def test_punto_en_otra_casilla_explica_y_no_usa_el_centro(self):
-        with self.assertRaisesRegex(ValueError, r'cae en d3, no en c3.*no se usa el centro'):
-            self.leer([{**C3, 'x_m': .16}])
-
-    def test_plan_c3_a_f5_agarra_en_el_punto_detectado(self):
-        pieza = {**C3, 'x_m': .13, 'y_m': .26}        # dentro de c3, fuera del centro
-        plan = ciclo.planificar(self.leer([pieza]), 'c3', 'f5')
+    def test_plan_e4_a_e5_va_al_centro_de_las_casillas(self):
+        plan = ciclo.planificar(self.leer({'piezas': [E4]}), 'e4', 'e5')
         self.assertEqual([p[0] for p in plan.pasos], list('aabcdefghh'))
-        base = ciclo.cargar_base()
-        esperado = ciclo.agarre.de_camara_a_base(.13, .26, base, ANCHO, ALTO, .18)
-        for o, e in zip(plan.pasos[2][3], esperado):          # b) bajar a agarrar
+        for o, e in zip(plan.pasos[2][3], (.35, .025, .013)):     # b) bajar a agarrar
             self.assertAlmostEqual(o, e)
-        destino = ciclo.agarre.casilla_a_base('f5', base, ANCHO, ALTO, .18)
-        for o, e in zip(plan.pasos[6][3], destino):           # f) bajar a colocar
+        for o, e in zip(plan.pasos[6][3], (.30, .025, .013)):     # f) bajar a colocar
             self.assertAlmostEqual(o, e)
         self.assertEqual(plan.avisos, [])
+        _, salida = self.silencio(ciclo.imprimir_plan, plan)
+        self.assertIn('centro de e4: X=0.350 Z=+0.025', salida)
+
+    def test_rechaza_origen_o_destino_dudosos(self):
+        for dudosa in ('e4', 'e5'):
+            deteccion = self.leer({'piezas': [E4], 'dudosas': [dudosa]})
+            with self.subTest(dudosa=dudosa), self.assertRaisesRegex(ValueError, f'no está segura.*{dudosa}'):
+                ciclo.planificar(deteccion, 'e4', 'e5')
+        # Una dudosa en otra casilla no impide el movimiento.
+        ciclo.planificar(self.leer({'piezas': [E4], 'dudosas': ['a1']}), 'e4', 'e5')
 
     def test_rechaza_destino_ocupado_y_casillas_invalidas(self):
-        deteccion = self.leer([C3, {'tipo': 'P', 'color': 'NEGRA', 'casilla': 'f5',
-                                    'x_m': .275, 'y_m': .1739}])
+        deteccion = self.leer([E4, {'tipo': 'P', 'color': 'NEGRA', 'casilla': 'f5'}])
         with self.assertRaisesRegex(ValueError, 'f5 está ocupada'):
-            ciclo.planificar(deteccion, 'c3', 'f5')
-        for origen, destino in (('e2', 'f6'), ('c3', 'i9'), ('c0', 'f6'), ('c3', 'c3')):
+            ciclo.planificar(deteccion, 'e4', 'f5')
+        for origen, destino in (('e2', 'f6'), ('e4', 'i9'), ('c0', 'f6'), ('e4', 'e4')):
             with self.subTest(origen=origen, destino=destino), self.assertRaises(ValueError):
                 ciclo.planificar(deteccion, origen, destino)
 
     def test_pieza_dudosa_lleva_aviso_visible(self):
-        plan = ciclo.planificar(self.leer([{**C3, 'color': 'DUDOSA'}]), 'c3', 'f5')
+        plan = ciclo.planificar(self.leer([{**E4, 'color': 'DUDOSA'}]), 'e4', 'e5')
         self.assertEqual(len(plan.avisos), 1)
         _, salida = self.silencio(ciclo.ejecutar, plan)
         self.assertIn('⚠ AVISO', salida)
         self.assertIn('DUDOSA', salida)
 
     def test_sin_confirmar_no_mueve_el_brazo(self):
-        plan = ciclo.planificar(self.leer([C3]), 'c3', 'f5')
+        plan = ciclo.planificar(self.leer([E4]), 'e4', 'e5')
         brazo, pinza = Mock(), Mock()
         with patch.object(ciclo.agarre, 'mover') as mover, patch.object(ciclo.agarre, 'mover_pinza') as mover_pinza:
             for confirmar in (False, None, 'si', 1):
@@ -121,7 +111,7 @@ class CicloTest(unittest.TestCase):
         self.assertEqual(pinza.mock_calls, [])
 
     def test_confirmado_ejecuta_en_orden_y_se_detiene_en_el_primer_fallo(self):
-        plan = ciclo.planificar(self.leer([C3]), 'c3', 'f5')
+        plan = ciclo.planificar(self.leer([E4]), 'e4', 'e5')
         brazo, pinza = Mock(), Mock()
         with patch.object(ciclo.agarre, 'mover') as mover, \
                 patch.object(ciclo.agarre, 'mover_pinza', return_value=PINZA_OK) as mover_pinza:
@@ -137,13 +127,6 @@ class CicloTest(unittest.TestCase):
             self.assertEqual(fallo.exception.letra, 'b')
             self.assertEqual(mover.call_count, 2)
             self.assertEqual(mover_pinza.call_count, 1)
-
-    def test_casilla_de_punto(self):
-        casilla = ciclo.agarre.casilla_de_punto
-        self.assertEqual(casilla(0, 0, ANCHO, ALTO), 'a8')
-        self.assertEqual(casilla(ANCHO, ALTO, ANCHO, ALTO), 'h1')
-        self.assertEqual(casilla(.05, 0, ANCHO, ALTO), 'b8')     # borde interior: casilla siguiente
-        self.assertEqual(casilla(.125, .27328125, ANCHO, ALTO), 'c3')
 
 
 if __name__ == '__main__':

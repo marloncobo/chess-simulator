@@ -26,6 +26,8 @@ import tkinter as tk
 from tkinter import ttk
 
 import rclpy
+from action_msgs.msg import GoalStatus
+from control_msgs.action import GripperCommand
 from geometry_msgs.msg import Pose
 from moveit_msgs.action import MoveGroup, ExecuteTrajectory
 from moveit_msgs.srv import GetCartesianPath, GetPositionIK, GetStateValidity
@@ -48,6 +50,11 @@ MAX_RECORRIDO_JOINT = math.pi  # rechaza planes con más de 180° acumulados por
 JOINTS = [f"joint_{i}" for i in range(1, 7)]
 # Límites del URDF Gen3 Lite de Kortex. Solo se usan para las semillas de IK.
 LIMITES_LITE = (2.68, 2.61, 2.61, 2.60, 2.53, 2.60)
+PINZA = "/gen3_lite_2f_gripper_controller/gripper_cmd"
+# Comando = ángulo de right_finger_bottom_joint en radianes (el URDF admite 0.0-0.96).
+# Medidos en el robot real; los mismos que agarre.json y cinematica_local/move_a_to_b.py.
+PINZA_ABIERTA, PINZA_CERRADA = 0.55, 0.90
+FUERZA_ABRIR, FUERZA_CERRAR = 50.0, 40.0
 
 
 def semillas_ik(inicial):
@@ -153,6 +160,7 @@ class Brazo(Node):
         self.cartesiano = self.create_client(GetCartesianPath, "/compute_cartesian_path")
         self.ik = self.create_client(GetPositionIK, "/compute_ik")
         self.validez = self.create_client(GetStateValidity, "/check_state_validity")
+        self.pinza = ActionClient(self, GripperCommand, PINZA)
         self.tf = Buffer()
         self.listener = TransformListener(self.tf, self)
         self.posiciones = {}
@@ -444,6 +452,50 @@ class Brazo(Node):
 
         consultar_semilla()
 
+    def mover_pinza(self, posicion, fuerza, al_terminar):
+        """Abre o cierra la pinza sin bloquear; llama al_terminar((texto, exito))."""
+        if self.ocupado:
+            return
+        if not self.pinza.server_is_ready():
+            al_terminar(("La pinza no responde: falta gen3_lite_2f_gripper_controller.", False))
+            return
+        self.ocupado = True
+        self.cancelado = False
+        meta = GripperCommand.Goal()
+        meta.command.position, meta.command.max_effort = float(posicion), float(fuerza)
+
+        def terminar(texto, exito):
+            self.ocupado = False
+            self.goal_handle = None
+            al_terminar((texto, exito))
+
+        def resultado(futuro):
+            try:
+                respuesta = futuro.result()
+                r = respuesta.result
+                if respuesta.status != GoalStatus.STATUS_SUCCEEDED:
+                    terminar(f"La pinza no terminó la orden (estado {respuesta.status}).", False)
+                elif r.stalled and not r.reached_goal:
+                    terminar(f"Pinza frenada en {r.position:.3f}: está sujetando algo.", True)
+                else:
+                    terminar(f"Pinza en {r.position:.3f}.", True)
+            except Exception as exc:
+                terminar(f"Error de la pinza: {exc}", False)
+
+        def aceptada(futuro):
+            try:
+                self.goal_handle = futuro.result()
+                if self.goal_handle is None or not self.goal_handle.accepted:
+                    terminar("El controlador rechazó la orden de la pinza.", False)
+                    return
+                if self.cerrando or self.cancelado:
+                    self.goal_handle.cancel_goal_async()
+                self.goal_handle.get_result_async().add_done_callback(resultado)
+            except Exception as exc:
+                terminar(f"Error de la pinza: {exc}", False)
+
+        self.pinza.send_goal_async(meta).add_done_callback(aceptada)
+
     def listo(self):
         return (self.cliente.server_is_ready() and self.ejecutor.server_is_ready()
                 and self.cartesiano.service_is_ready() and self.ik.service_is_ready()
@@ -495,11 +547,15 @@ class App:
         self.preparar = ttk.Button(marco, text="Preparar pinza hacia abajo",
                                   command=lambda: self.mover(preparar=True))
         self.preparar.grid(row=6, column=0, columnspan=4)
+        pinza = ttk.Frame(marco)
+        pinza.grid(row=7, column=0, columnspan=4, pady=(8, 0))
+        ttk.Button(pinza, text="Abrir pinza", command=lambda: self.pinza(abrir=True)).grid(row=0, column=0, padx=4)
+        ttk.Button(pinza, text="Cerrar pinza", command=lambda: self.pinza(abrir=False)).grid(row=0, column=1, padx=4)
         self.permitir_curva = tk.BooleanVar(value=True)
         ttk.Checkbutton(marco, text="Permitir ruta curva si falla la recta",
-                        variable=self.permitir_curva).grid(row=7, column=0, columnspan=4)
+                        variable=self.permitir_curva).grid(row=8, column=0, columnspan=4)
         self.estado = ttk.Label(marco, text="Gen3 Lite: preparar también se mueve al XYZ indicado. XYZ es el montaje de la pinza, no las puntas.", foreground="gray", wraplength=320)
-        self.estado.grid(row=8, column=0, columnspan=4)
+        self.estado.grid(row=9, column=0, columnspan=4)
         self.root.after(100, self.recibir)
 
     def recibir(self):
@@ -541,6 +597,18 @@ class App:
         # Al agotar el tiempo se cancela sin permitir ejecuciones superpuestas.
         self.espera = self.root.after(ESPERA_MAX * 1000, self.sin_respuesta)
 
+    def pinza(self, abrir):
+        """Abre o cierra la pinza; mientras tanto no se aceptan otras órdenes."""
+        if self.en_movimiento:
+            return
+        self.boton.config(state="disabled")
+        self.preparar.config(state="disabled")
+        self.en_movimiento = True
+        self.estado.config(text="Abriendo pinza…" if abrir else "Cerrando pinza…", foreground="#1565c0")
+        self.brazo.mover_pinza(PINZA_ABIERTA if abrir else PINZA_CERRADA,
+                               FUERZA_ABRIR if abrir else FUERZA_CERRAR, self.resultados.put)
+        self.espera = self.root.after(ESPERA_MAX * 1000, self.sin_respuesta)
+
     def sin_respuesta(self):
         self.brazo.cancelar()
         self.estado.config(text="Tiempo agotado: cancelación solicitada; esperando confirmación. No se enviarán otras órdenes.",
@@ -553,6 +621,10 @@ class App:
         self.en_movimiento = False
         self.boton.config(state="normal")
         self.preparar.config(state="normal")
+        if isinstance(codigo, tuple):   # (texto, éxito) de la pinza
+            texto, exito = codigo
+            self.estado.config(text=texto, foreground="#2e7d32" if exito else "#c62828")
+            return
         if isinstance(codigo, str):
             self.estado.config(text=codigo, foreground="#c62828")
             return

@@ -1,3 +1,9 @@
-[
-  {"tipo": "C", "color": "BLANCA", "casilla": "c3", "x_m": 0.125, "y_m": 0.27328125}
-]
+{
+  "fuente": "dos_camaras",
+  "secuencia": 42,
+  "piezas": [
+    {"tipo": "P", "color": "BLANCA", "casilla": "e4"},
+    {"tipo": "C", "color": "NEGRA", "casilla": "c6"}
+  ],
+  "dudosas": []
+}

@@ -11,9 +11,13 @@ El grupo de planificación es `arm`; el montaje sigue siendo `end_effector_link`
 | `simular_brazo_wsl.cmd` | Inicia desde Windows la simulación y la GUI en Ubuntu WSL. |
 | `simular_brazo_wsl.sh` | Carga el workspace configurable, espera MoveIt y administra los procesos de su sesión. |
 | `brazo.rviz` | Vista de RViz que solo muestra el brazo moviéndose en tiempo real (sin la trayectoria planificada ni brazos fantasma) y los ejes de la base. |
+| `conectar_brazo_real.py` | Conecta el brazo real con un comando: driver, MoveIt, RViz y la ventana XYZ (`python3 brazo_kinova/conectar_brazo_real.py`). |
 | `mover_xyz.py` | Ventana con casillas x, y, z, botones − / + (1 cm) y botón **Mover**. |
 | `escena_virtual.py` | Añade tablero y pieza como obstáculos de MoveIt y marcas de RViz. |
-| `escena_virtual.json` | Medidas, ubicación del tablero y casilla de la pieza, configurables en metros. |
+| `escena_virtual.json` | Superficie y grosor del tablero y pieza virtual, en metros. |
+| `conversion.py` | Coordenadas de cada casilla para el brazo a partir de `base_tablero.json`. |
+| `agarre.py`, `agarre.json` | Secuencia de agarre y colocación entre dos casillas y sus alturas. |
+| `ciclo.py` | Lee la detección de la cámara y mueve la pieza de una casilla a otra. |
 | `evaluar_alcance.py` | Compara las 64 casillas en una sesión ROS aislada, sin ejecutar movimientos. |
 
 Consulta el [informe de alcance](../docs/ALCANCE_KINOVA_LITE.md) para los mapas,
@@ -50,7 +54,7 @@ Este flujo busca el workspace en `~/kinova_revision/ros2_ws` dentro de Ubuntu
 ```
 
 Se abren MoveIt con hardware ficticio, RViz sin la animación de trayectoria y
-la interfaz XYZ. El lanzador WSL también añade un tablero de 44 × 44 cm y una
+la interfaz XYZ. El lanzador WSL también añade un tablero de 40 × 40 cm y una
 pieza cilíndrica de 6 cm de alto en `d4`. Ajusta `escena_virtual.json` y reinicia
 para cambiar la escena; usa `--sin-tablero` para probar únicamente el brazo.
 La pieza aún no se agarra ni se mueve con la pinza. Consulta [WSL.md](WSL.md)
@@ -139,9 +143,9 @@ eslabones afectados. No se eliminan el tablero ni la pieza para permitir el paso
 Una colisión de esa postura de diagnóstico no demuestra que todas las soluciones
 posibles estén en colisión.
 
-El tablero mantiene sus 44 × 44 cm y su ubicación provisional. No se ha escalado
-para adaptarlo al Lite ni se garantiza el acceso a las 64 casillas; puede requerir
-reubicarlo en `escena_virtual.json` según las pruebas de alcance.
+El tablero virtual (40 × 40 cm) se ubica con la referencia medida de
+`base_tablero.json`; la altura de su superficie todavía es estimada. No se ha
+comprobado el acceso a las 64 casillas con esa ubicación.
 
 Antes de ejecutar se rechazan planes con más de 180° de recorrido acumulado
 en cualquier articulación. Esto evita vueltas completas; no garantiza el mínimo
@@ -155,6 +159,67 @@ Cerrar la interfaz solicita cancelar; no sustituye una parada de emergencia.
 La ventana se cierra con la X, `Ctrl + C` o `Ctrl + Z`. La simulación se cierra
 con `Ctrl + C` en la terminal 1.
 
+
+## Coordenadas de las casillas
+
+`conversion.py` calcula el centro de cada casilla a partir de una casilla
+medida en el robot (`base_tablero.json`) y del lado de la casilla (5 cm):
+
+```
+coordenada de la casilla = referencia ± 0.05 · (casillas de diferencia)
+
+X = 0.15 + (8 − fila) · 0.05          fila 8 = la más próxima a la base
+Z = −0.175 + columna · 0.05           a = 0, b = 1, … h = 7
+```
+
+La calibración: la línea entre las columnas d y e está alineada con la base
+(Z = 0) y el centro de la fila 8 queda en X = 0.15. Por eso el centro de a8 es
+X = 0.15, Z = −0.175. Son coordenadas de la GUI de `mover_xyz.py` (montaje de
+la pinza). La referencia es fija: no se suma a la posición en la que esté el
+brazo, así que los errores no se acumulan de un movimiento a otro.
+
+| Casilla | X | Z |
+|---|---|---|
+| a8 | 0.150 | −0.175 |
+| h8 | 0.150 | +0.175 |
+| e4 | 0.350 | +0.025 |
+| a1 | 0.500 | −0.175 |
+| h1 | 0.500 | +0.175 |
+
+Para ver cualquier casilla (sin ROS): `python3 brazo_kinova/conversion.py e4 h1`.
+Sin argumentos imprime las 64.
+
+Alturas (Y de la GUI) en `agarre.json`: agarre y colocación en 0.013 (medido),
+aproximación en 0.113 (provisional, 10 cm más arriba para pasar sobre las piezas).
+
+## Ciclo cámara → brazo
+
+1. Inicia la prueba de dos cámaras y pide que guarde la detección:
+
+   ```bash
+   python -m herramientas.probar_dos_camaras --sources 0 1 --detectar \
+       --guardar-deteccion datos/deteccion_brazo.json
+   ```
+
+   Cada vez que cambia la posición confirmada del tablero (sin cambios
+   pendientes por confirmar) reescribe el JSON e imprime las piezas. Las
+   casillas dudosas se guardan aparte.
+
+2. Con la simulación o el robot conectados, revisa el plan (no mueve nada):
+
+   ```bash
+   python3 brazo_kinova/ciclo.py datos/deteccion_brazo.json e4 e5
+   ```
+
+   Muestra la pieza, el centro de cada casilla y los pasos. Se niega si no hay
+   pieza en el origen, si el destino está ocupado o si alguna de las dos es
+   dudosa, y avisa si el color es dudoso o si el JSON tiene más de 60 s.
+
+3. Ejecuta el plan con `--confirmar`.
+
+Siempre se agarra en el centro de la casilla. Las demás piezas no son
+obstáculos en MoveIt: el brazo sube a la altura de aproximación antes de
+trasladarse.
 
 ## Versiones probadas (Ubuntu 22.04, ROS 2 Humble)
 

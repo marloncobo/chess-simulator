@@ -8,13 +8,15 @@ import pygame
 from chess_simulator.captura_vivo import FlujoVivo, leer_ultimo, ultimo
 from chess_simulator.calibracion import (guardar_calibracion, cargar_calibracion,
                                          cargar_camara, ruta_calibracion)
+from chess_simulator.exportar_deteccion import ExportadorDeteccion
 from chess_simulator.seguimiento import nombre
 from chess_simulator.seguimiento import SeguimientoPorCasilla
 from chess_simulator.tablero_pygame import LADO, CASILLA, dibujar_tablero, dibujar_piezas
 from chess_simulator.vision_vivo import FiltroEscena, construir_observacion, homografia
 
 
-def ejecutar(modelo, source=1, backend="auto", punto="base", duracion=None, confianza=.25, parametros_hsv=None, tablero_fisico=None, contexto_calibracion=None):
+def ejecutar(modelo, source=1, backend="auto", punto="base", duracion=None, confianza=.25, parametros_hsv=None, tablero_fisico=None, contexto_calibracion=None,
+             guardar_deteccion=None, quietud_umbral=4.0, quietud_cuadros=5):
     pygame.init()
     pantalla = pygame.display.set_mode((1200, 820))
     perfil = f" · tablero={tablero_fisico.identificador}" if tablero_fisico else ""
@@ -26,6 +28,10 @@ def ejecutar(modelo, source=1, backend="auto", punto="base", duracion=None, conf
     flujo = FlujoVivo(modelo, source, backend, punto, confianza, parametros_hsv=parametros_hsv)
     seguimiento = SeguimientoPorCasilla()
     filtro = FiltroEscena()
+    # Solo con --guardar-deteccion: JSON para brazo_kinova/ciclo.py, una vez por escena quieta.
+    exportador = (ExportadorDeteccion(guardar_deteccion, tablero_fisico, quietud_umbral, quietud_cuadros)
+                  if guardar_deteccion is not None else None)
+    aviso_exportacion = None
     frame, congelada, paquete, resultado = None, None, None, None
     esquinas, asignadas = [], []
     resolucion = None
@@ -145,6 +151,14 @@ def ejecutar(modelo, source=1, backend="auto", punto="base", duracion=None, conf
                         apoyos = {}
                         obs, vista, asignadas, razones = construir_observacion(
                             salida["detecciones"], esquinas, salida["secuencia"], apoyos)
+                        if exportador is not None:
+                            try:
+                                _, mensaje = exportador.procesar(salida, esquinas, obs, apoyos, razones)
+                            except (OSError, ValueError) as error:
+                                mensaje = f"Detección no guardada: {error}"
+                            if mensaje and mensaje != aviso_exportacion:
+                                print(mensaje, flush=True)
+                            aviso_exportacion = mensaje or aviso_exportacion
                         quieta = filtro.estable(salida["frame"], esquinas)
                         if not quieta:
                             seguimiento.invalidar("Movimiento u oclusión; esperando imagen estable",

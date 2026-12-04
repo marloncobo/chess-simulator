@@ -1,6 +1,7 @@
 import importlib.util
 import json
 from pathlib import Path
+import sys
 import tempfile
 import unittest
 import yaml
@@ -12,10 +13,14 @@ except ImportError:
     ROS = False
 else:
     ROS = True
-    spec = importlib.util.spec_from_file_location(
-        'escena_virtual', Path(__file__).resolve().parents[1] / 'brazo_kinova/escena_virtual.py')
-    escena = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(escena)
+    carpeta = Path(__file__).resolve().parents[1] / 'brazo_kinova'
+    sys.path.insert(0, str(carpeta))
+    try:
+        spec = importlib.util.spec_from_file_location('escena_virtual', carpeta / 'escena_virtual.py')
+        escena = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(escena)
+    finally:
+        sys.path.pop(0)
 
 
 @unittest.skipUnless(ROS, 'Requiere ROS Humble')
@@ -30,27 +35,28 @@ class EscenaTest(unittest.TestCase):
         tablero, pieza = escena.objetos(self.config)
         self.assertEqual(tablero.id, escena.TABLERO)
         self.assertEqual(pieza.id, escena.PIEZA)
-        # (X, Y, Z) = [alto 1→8, ancho a→h, grosor]
-        self.assertEqual(list(tablero.primitives[0].dimensions), [.3975, .40, .02])
+        # (X, Y, Z) = [alto 8→1, ancho a→h, grosor]
+        self.assertEqual(list(tablero.primitives[0].dimensions), [.40, .40, .02])
         self.assertEqual(list(pieza.primitives[0].dimensions), [.06, .015])
-        self.assertAlmostEqual(tablero.primitive_poses[0].position.z + .01, 0)
-        self.assertAlmostEqual(pieza.primitive_poses[0].position.z - .03, 0)
+        superficie = self.config['superficie_z_m']
+        self.assertAlmostEqual(tablero.primitive_poses[0].position.z + .01, superficie)
+        self.assertAlmostEqual(pieza.primitive_poses[0].position.z - .03, superficie)
         self.assertEqual(pieza.operation, CollisionObject.ADD)
 
     def test_casillas_en_su_sistema_de_referencia(self):
-        # Tablero cuadrado de 0.44 m: mismos valores que antes de separar ancho y alto.
+        # Tablero cuadrado de 0.44 m. La fila 8 es la más próxima a la base.
         self.config['ancho_tablero_m'] = self.config['alto_tablero_m'] = .44
-        self.assertAlmostEqual(escena.centro_casilla(self.config, 'a1')[0], .2075)
+        self.assertAlmostEqual(escena.centro_casilla(self.config, 'a1')[0], .5925)
         self.assertAlmostEqual(escena.centro_casilla(self.config, 'h8')[1], .1925)
         x, y = escena.centro_casilla(self.config, 'd4')
-        self.assertAlmostEqual(x, .3725)
+        self.assertAlmostEqual(x, .4275)
         self.assertAlmostEqual(y, -.0275)
 
     def test_esquinas_con_ancho_distinto_de_alto(self):
-        # ancho 0.40 (a→h, eje Y): paso_y = 0.05; alto 0.3975 (1→8, eje X): paso_x = 0.0496875.
+        # ancho 0.40 (a→h, eje Y): paso_y = 0.05; alto 0.3975 (8→1, eje X): paso_x = 0.0496875.
         self.config['ancho_tablero_m'], self.config['alto_tablero_m'] = .40, .3975
-        esperado = {'a1': (.22609375, -.175), 'h1': (.22609375, .175),
-                    'a8': (.57390625, -.175), 'h8': (.57390625, .175)}
+        esperado = {'a8': (.22609375, -.175), 'h8': (.22609375, .175),
+                    'a1': (.57390625, -.175), 'h1': (.57390625, .175)}
         for casilla, (x, y) in esperado.items():
             with self.subTest(casilla=casilla):
                 cx, cy = escena.centro_casilla(self.config, casilla)

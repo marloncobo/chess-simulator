@@ -185,6 +185,13 @@ def main(argv=None):
                         help="Confianza mínima de YOLO (por defecto 0.25)")
     parser.add_argument("--tablero", type=Path, help="Perfil físico JSON con dimensiones en metros")
     parser.add_argument("--contexto-calibracion", help="Identificador del montaje/lente/zoom/recorte; cambiarlo exige recalibrar")
+    parser.add_argument("--guardar-deteccion", type=Path,
+                        help="JSON para brazo_kinova/ciclo.py; se escribe cuando la escena queda quieta "
+                             "(requiere --camara y --tablero)")
+    parser.add_argument("--quietud-umbral", type=float, default=4.0,
+                        help="Diferencia media en gris del tablero enderezado que cuenta como quieto (provisional)")
+    parser.add_argument("--quietud-cuadros", type=int, default=5,
+                        help="Cuadros analizados seguidos sin cambio antes de guardar (provisional)")
     parser.add_argument("--duracion", type=float, help=argparse.SUPPRESS)
     parser.add_argument("--modelo", type=Path, default=MODELO, help="Modelo local de segmentación")
     parser.add_argument("--hsv-negra-max", type=int, default=85, help="V máximo para piezas negras")
@@ -201,6 +208,13 @@ def main(argv=None):
             tablero_fisico = cargar_tablero(args.tablero)
         except (OSError, ValueError, TypeError) as error:
             parser.error(str(error))
+    if args.guardar_deteccion is not None:
+        if not args.camara or tablero_fisico is None:
+            parser.error("--guardar-deteccion requiere --camara y --tablero (sin perfil no hay metros)")
+        if not args.guardar_deteccion.parent.is_dir():
+            parser.error(f"No existe la carpeta de {args.guardar_deteccion}")
+        if not (args.quietud_umbral > 0 and args.quietud_umbral < float("inf")) or args.quietud_cuadros < 1:
+            parser.error("--quietud-umbral debe ser positivo y --quietud-cuadros al menos 1")
     if args.camara:
         if not args.modelo.is_file():
             parser.error(f"El modelo local no existe: {args.modelo}")
@@ -216,7 +230,9 @@ def main(argv=None):
                               saturacion_max=args.hsv_saturacion_max, erosion=args.hsv_erosion)
         ejecutar(args.modelo, args.source, args.backend, args.punto, args.duracion, args.confianza,
                  parametros_hsv=parametros_hsv, tablero_fisico=tablero_fisico,
-                 contexto_calibracion=args.contexto_calibracion)
+                 contexto_calibracion=args.contexto_calibracion,
+                 guardar_deteccion=args.guardar_deteccion, quietud_umbral=args.quietud_umbral,
+                 quietud_cuadros=args.quietud_cuadros)
         return
     if args.entrada is not None:
         from chess_simulator.tablero_pygame import main as ejecutar_tablero

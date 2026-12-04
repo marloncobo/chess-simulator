@@ -3,35 +3,38 @@
 
 La pieza es un cilindro, no una simulación física de un caballo ni un agarre.
 No envía órdenes al brazo ni a la pinza. Requiere move_group iniciado.
+Leer la configuración y calcular casillas no necesita ROS.
 """
 import argparse
 import json
 import math
 from pathlib import Path
 
-import rclpy
-from rclpy.node import Node
-from rclpy.qos import QoSProfile, DurabilityPolicy
-from geometry_msgs.msg import Pose
-from moveit_msgs.msg import CollisionObject
-from moveit_msgs.srv import ApplyPlanningScene
-from shape_msgs.msg import SolidPrimitive
-from visualization_msgs.msg import Marker, MarkerArray
+from conversion import cargar_base, casilla_a_gui
 
 FRAME = 'base_link'
 TABLERO = 'semillero_tablero_virtual'
 PIEZA = 'semillero_pieza_virtual'
 CONFIG = Path(__file__).with_name('escena_virtual.json')
 
-# Convención de medidas, igual que chess_simulator/coordenadas_tablero.py:
-#   ancho_tablero_m: dirección a→h (columnas) → eje +Y de base_link.
-#   alto_tablero_m:  dirección 1→8 (filas)    → eje +X de base_link.
-# Por eso paso_x = alto/8, paso_y = ancho/8 y la caja mide [alto, ancho, grosor].
-# El centro y la orientación de +X respecto a la base son provisionales (Fase 2).
+# Las casillas salen de conversion.py y base_tablero.json (la referencia medida):
+# la fila 8 es la más próxima a la base y las filas 8→1 avanzan en +X de
+# base_link; las columnas a→h avanzan en +Y. centro_x_m y centro_y_m se
+# calculan de la referencia; ancho_tablero_m (a→h, eje Y) y alto_tablero_m
+# (8→1, eje X) valen 8 casillas. evaluar_alcance.py puede sobrescribirlos
+# para comparar otras ubicaciones.
 
 
-def cargar_config(ruta):
+def cargar_config(ruta, base=None):
     config = json.loads(Path(ruta).read_text(encoding='utf-8'))
+    base = base or cargar_base()
+    a8, h1 = casilla_a_gui('a8', base), casilla_a_gui('h1', base)
+    lado = 8*base['lado_casilla_m']
+    config.setdefault('ancho_tablero_m', lado)
+    config.setdefault('alto_tablero_m', lado)
+    # Centro del tablero en base_link: X de la GUI → x, Z de la GUI → y.
+    config.setdefault('centro_x_m', (a8[0] + h1[0])/2)
+    config.setdefault('centro_y_m', (a8[1] + h1[1])/2)
     for clave in ('ancho_tablero_m', 'alto_tablero_m', 'centro_x_m', 'centro_y_m', 'superficie_z_m',
                   'grosor_tablero_m', 'altura_pieza_m', 'diametro_pieza_m'):
         valor = config[clave]
@@ -49,18 +52,19 @@ def cargar_config(ruta):
 
 
 def pasos(config):
-    """(paso_x, paso_y): filas 1→8 recorren el alto en X; columnas a→h el ancho en Y."""
+    """(paso_x, paso_y): filas 8→1 recorren el alto en X; columnas a→h el ancho en Y."""
     return config['alto_tablero_m']/8, config['ancho_tablero_m']/8
 
 
 def centro_casilla(config, casilla):
-    """Filas 1→8 avanzan en +X; columnas a→h avanzan en +Y de la base."""
+    """Filas 8→1 avanzan en +X; columnas a→h avanzan en +Y de la base."""
     paso_x, paso_y = pasos(config)
-    return (config['centro_x_m'] + (int(casilla[1])-4.5)*paso_x,
+    return (config['centro_x_m'] + (4.5-int(casilla[1]))*paso_x,
             config['centro_y_m'] + ('abcdefgh'.index(casilla[0])-3.5)*paso_y)
 
 
 def pose(x, y, z):
+    from geometry_msgs.msg import Pose
     p = Pose()
     p.position.x, p.position.y, p.position.z = float(x), float(y), float(z)
     p.orientation.w = 1.0
@@ -68,6 +72,8 @@ def pose(x, y, z):
 
 
 def objetos(config):
+    from moveit_msgs.msg import CollisionObject
+    from shape_msgs.msg import SolidPrimitive
     tablero = CollisionObject()
     tablero.id, tablero.header.frame_id = TABLERO, FRAME
     caja = SolidPrimitive()
@@ -91,6 +97,7 @@ def objetos(config):
 
 
 def marcas(config):
+    from visualization_msgs.msg import Marker, MarkerArray
     resultado = MarkerArray()
 
     def agregar(tipo, posicion, escala, color):
@@ -124,34 +131,44 @@ def marcas(config):
     return resultado
 
 
-class EscenaVirtual(Node):
-    def __init__(self, config):
-        super().__init__('escena_virtual_ajedrez')
-        self.config = config
-        self.aplicar = self.create_client(ApplyPlanningScene, '/apply_planning_scene')
-        qos = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)
-        self.publicador = self.create_publisher(MarkerArray, '/semillero/escena_virtual', qos)
-        self.marcadores = marcas(config)
+def crear_nodo(config):
+    """Nodo que publica la escena; importa ROS solo aquí."""
+    import rclpy
+    from rclpy.node import Node
+    from rclpy.qos import QoSProfile, DurabilityPolicy
+    from moveit_msgs.srv import ApplyPlanningScene
+    from visualization_msgs.msg import MarkerArray
 
-    def iniciar(self):
-        if not self.aplicar.wait_for_service(timeout_sec=30):
-            raise RuntimeError('MoveIt no ofrece /apply_planning_scene. Inicia la simulación primero.')
-        solicitud = ApplyPlanningScene.Request()
-        solicitud.scene.is_diff = True
-        solicitud.scene.robot_state.is_diff = True
-        solicitud.scene.world.collision_objects = objetos(self.config)
-        futuro = self.aplicar.call_async(solicitud)
-        rclpy.spin_until_future_complete(self, futuro, timeout_sec=10)
-        if not futuro.done() or not futuro.result().success:
-            raise RuntimeError('MoveIt no confirmó la incorporación de los objetos.')
-        self.publicador.publish(self.marcadores)
-        # Reenvía las marcas para suscriptores RViz que se conecten más tarde.
-        self.create_timer(1.0, lambda: self.publicador.publish(self.marcadores))
-        x, y = centro_casilla(self.config, self.config['casilla_pieza'])
-        self.get_logger().info(
-            f"Tablero y pieza añadidos a MoveIt. Pieza en {self.config['casilla_pieza']}: "
-            f"x={x:.4f}, y={y:.4f}, base z={self.config['superficie_z_m']:.3f} m. "
-            'Geometría provisional; aún no hay agarre ni física de contacto.')
+    class EscenaVirtual(Node):
+        def __init__(self, config):
+            super().__init__('escena_virtual_ajedrez')
+            self.config = config
+            self.aplicar = self.create_client(ApplyPlanningScene, '/apply_planning_scene')
+            qos = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)
+            self.publicador = self.create_publisher(MarkerArray, '/semillero/escena_virtual', qos)
+            self.marcadores = marcas(config)
+
+        def iniciar(self):
+            if not self.aplicar.wait_for_service(timeout_sec=30):
+                raise RuntimeError('MoveIt no ofrece /apply_planning_scene. Inicia la simulación primero.')
+            solicitud = ApplyPlanningScene.Request()
+            solicitud.scene.is_diff = True
+            solicitud.scene.robot_state.is_diff = True
+            solicitud.scene.world.collision_objects = objetos(self.config)
+            futuro = self.aplicar.call_async(solicitud)
+            rclpy.spin_until_future_complete(self, futuro, timeout_sec=10)
+            if not futuro.done() or not futuro.result().success:
+                raise RuntimeError('MoveIt no confirmó la incorporación de los objetos.')
+            self.publicador.publish(self.marcadores)
+            # Reenvía las marcas para suscriptores RViz que se conecten más tarde.
+            self.create_timer(1.0, lambda: self.publicador.publish(self.marcadores))
+            x, y = centro_casilla(self.config, self.config['casilla_pieza'])
+            self.get_logger().info(
+                f"Tablero y pieza añadidos a MoveIt. Pieza en {self.config['casilla_pieza']}: "
+                f"x={x:.4f}, y={y:.4f}, base z={self.config['superficie_z_m']:.3f} m. "
+                'Geometría provisional; aún no hay agarre ni física de contacto.')
+
+    return EscenaVirtual(config)
 
 
 def main():
@@ -159,8 +176,9 @@ def main():
     parser.add_argument('--config', type=Path, default=CONFIG)
     args = parser.parse_args()
     config = cargar_config(args.config)
+    import rclpy
     rclpy.init()
-    node = EscenaVirtual(config)
+    node = crear_nodo(config)
     try:
         node.iniciar()
         rclpy.spin(node)
