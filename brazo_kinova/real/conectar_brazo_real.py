@@ -4,8 +4,8 @@
 Hace lo mismo que las cuatro terminales de siempre, en una sola:
     T1  ros2 launch kortex_bringup gen3_lite.launch.py        (driver del brazo real)
     T2  ros2 launch kinova_gen3_lite_moveit_config robot.launch.py   (MoveIt)
-    T3  rviz2 -d brazo_kinova/brazo.rviz                       (ver el brazo)
-    T4  python3 brazo_kinova/mover_xyz.py                      (ventana XYZ)
+    T3  rviz2 -d brazo_kinova/config/brazo.rviz                       (ver el brazo)
+    T4  python3 -m brazo_kinova.control.mover_xyz                      (ventana XYZ)
 
 Cada programa se ejecuta con ROS cargado (source de /opt/ros/humble y del
 workspace) y ROS_DOMAIN_ID. Antes de abrir el siguiente se espera a que el
@@ -15,9 +15,9 @@ Para cerrar todo: Ctrl+C, o cierra la ventana XYZ. Si cualquiera de los
 programas termina, se cierran los demás.
 
 Uso, desde la raíz del proyecto:
-    python3 brazo_kinova/conectar_brazo_real.py
-    python3 brazo_kinova/conectar_brazo_real.py --ip 192.168.1.10 --dominio 73
-    python3 brazo_kinova/conectar_brazo_real.py --sin-rviz
+    python3 -m brazo_kinova.real.conectar_brazo_real
+    python3 -m brazo_kinova.real.conectar_brazo_real --ip 192.168.1.10 --dominio 73
+    python3 -m brazo_kinova.real.conectar_brazo_real --sin-rviz
 """
 import argparse
 import os
@@ -29,7 +29,7 @@ import sys
 import threading
 import time
 
-DIR = Path(__file__).resolve().parent
+from brazo_kinova.rutas import CONFIG, PROYECTO
 ROS_SETUP = Path('/opt/ros/humble/setup.bash')
 COLORES = {'T1': '36', 'T2': '35', 'T3': '34', 'T4': '32', '··': '33'}
 
@@ -75,7 +75,7 @@ class Sesion:
 
     def iniciar(self, etiqueta, comando):
         decir('··', f'{etiqueta}: {comando}')
-        proceso = subprocess.Popen(con_ros(comando, self.args), cwd=DIR.parent, stdout=subprocess.PIPE,
+        proceso = subprocess.Popen(con_ros(comando, self.args), cwd=PROYECTO, stdout=subprocess.PIPE,
                                    stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
                                    start_new_session=True, text=True, errors='replace')
         self.procesos[etiqueta] = proceso
@@ -163,9 +163,9 @@ def main(argv=None):
                              f'robot_ip:={shlex.quote(args.ip)} launch_rviz:=false')
         sesion.esperar('a MoveIt (/move_action)', 'ros2 action list', '/move_action', args.espera_moveit)
         if not args.sin_rviz:
-            sesion.iniciar('T3', f'rviz2 -d {shlex.quote(str(DIR/"brazo.rviz"))}')
+            sesion.iniciar('T3', f'rviz2 -d {shlex.quote(str(CONFIG/"brazo.rviz"))}')
         if not args.sin_gui:
-            sesion.iniciar('T4', f'python3 {shlex.quote(str(DIR/"mover_xyz.py"))}')
+            sesion.iniciar('T4', 'python3 -m brazo_kinova.control.mover_xyz')
         decir('··', 'Todo iniciado. Ctrl+C o cerrar la ventana XYZ cierra todo.')
         while True:
             caido = sesion.terminado()

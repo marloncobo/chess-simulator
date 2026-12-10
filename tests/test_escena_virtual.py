@@ -1,7 +1,5 @@
-import importlib.util
 import json
 from pathlib import Path
-import sys
 import tempfile
 import unittest
 import yaml
@@ -13,14 +11,7 @@ except ImportError:
     ROS = False
 else:
     ROS = True
-    carpeta = Path(__file__).resolve().parents[1] / 'brazo_kinova'
-    sys.path.insert(0, str(carpeta))
-    try:
-        spec = importlib.util.spec_from_file_location('escena_virtual', carpeta / 'escena_virtual.py')
-        escena = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(escena)
-    finally:
-        sys.path.pop(0)
+    from brazo_kinova.simulacion import escena_virtual as escena
 
 
 @unittest.skipUnless(ROS, 'Requiere ROS Humble')

@@ -2,6 +2,7 @@
 # Lanzador independiente para Ubuntu 22.04 en WSL. Siempre usa hardware ficticio.
 set -eo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+export PYTHONPATH="$DIR/..${PYTHONPATH:+:$PYTHONPATH}"
 WORKSPACE="${KINOVA_WS:-$HOME/kinova_revision/ros2_ws}"
 CONFIG=kinova_gen3_lite_moveit_config
 GUI=true
@@ -87,10 +88,17 @@ finally:
     node.destroy_node()
     rclpy.shutdown()
 PY
-$TABLERO && start python3 "$DIR/escena_virtual.py"
+# El controlador ficticio en WSL puede demorar la confirmación de trayectos largos.
+ros2 param set /move_group trajectory_execution.allowed_goal_duration_margin 5.0
+if $TABLERO; then
+  opciones_escena=()
+  if $GUI; then opciones_escena+=(--solo-tablero); fi
+  start python3 -m brazo_kinova.simulacion.escena_virtual "${opciones_escena[@]}"
+fi
 if $TABLERO; then
   # No habilitar la GUI hasta confirmar que MoveIt conoce los obstáculos.
-  python3 - <<'PY'
+  python3 - "$GUI" <<'PY'
+import sys
 import time
 import rclpy
 from moveit_msgs.srv import GetPlanningScene
@@ -101,6 +109,9 @@ client = node.create_client(GetPlanningScene, '/get_planning_scene')
 try:
     limite = time.monotonic() + 20
     listo = False
+    requeridos = {'semillero_tablero_virtual'}
+    if sys.argv[1] == 'false':
+        requeridos.add('semillero_pieza_virtual')
     while time.monotonic() < limite:
         if not client.wait_for_service(timeout_sec=1):
             continue
@@ -110,7 +121,7 @@ try:
         rclpy.spin_until_future_complete(node, future, timeout_sec=1)
         if future.done():
             nombres = {o.id for o in future.result().scene.world.collision_objects}
-            if {'semillero_tablero_virtual', 'semillero_pieza_virtual'} <= nombres:
+            if requeridos <= nombres:
                 listo = True
                 break
         else:
@@ -122,8 +133,13 @@ finally:
     node.destroy_node()
     rclpy.shutdown()
 PY
+  echo "Escena virtual confirmada."
 fi
-$RVIZ && start rviz2 -d "$DIR/brazo.rviz"
-$GUI && start python3 "$DIR/mover_xyz.py"
+$RVIZ && start rviz2 -d "$DIR/config/brazo.rviz"
+if $GUI; then
+  opciones_gui=(--simulado)
+  if $TABLERO; then opciones_gui+=(--tablero-virtual); fi
+  start python3 -m brazo_kinova.control.mover_xyz "${opciones_gui[@]}"
+fi
 # Si termina cualquiera de los programas, cierra los restantes de esta sesión.
 wait -n "${pids[@]}"

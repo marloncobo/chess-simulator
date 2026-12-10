@@ -1,13 +1,13 @@
 """Ejecutar con Python de ROS Humble; se omiten sin las dependencias ROS."""
-import importlib.util
 import math
 import queue
-from pathlib import Path
 import unittest
 import time
 from concurrent.futures import Future
 from types import SimpleNamespace
 from unittest.mock import Mock
+
+from brazo_kinova.rutas import KINOVA
 
 try:
     import rclpy
@@ -21,10 +21,7 @@ except ImportError:
     ROS = False
 else:
     ROS = True
-    spec = importlib.util.spec_from_file_location(
-        "mover_xyz", Path(__file__).resolve().parents[1] / "brazo_kinova/mover_xyz.py")
-    modulo = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(modulo)
+    from brazo_kinova.control import mover_xyz as modulo
 
 
 @unittest.skipUnless(ROS, "Requiere entorno ROS Humble")
@@ -51,6 +48,7 @@ class TrayectoriaTest(unittest.TestCase):
     def test_gui_y_altura_se_convierte_a_z_ros(self):
         app = modulo.App.__new__(modulo.App)
         app.en_movimiento = False
+        app.boton_traslado = None
         app.casillas = {eje: Mock() for eje in 'xyz'}
         for eje, valor in zip('xyz', ('0.25', '0.30', '-0.10')):
             app.casillas[eje].get.return_value = valor
@@ -101,8 +99,7 @@ class TrayectoriaTest(unittest.TestCase):
     def test_grupo_y_lanzadores_corresponden_a_gen3_lite(self):
         self.assertEqual(modulo.GRUPO, 'arm')
         self.assertEqual(modulo.EEF, 'end_effector_link')
-        carpeta = Path(modulo.__file__).parent
-        lanzador = (carpeta/'simular_brazo_wsl.sh').read_text(encoding='utf-8')
+        lanzador = (KINOVA/'simular_brazo_wsl.sh').read_text(encoding='utf-8')
         self.assertIn('CONFIG=kinova_gen3_lite_moveit_config', lanzador)
         self.assertIn('kortex_bringup gen3_lite.launch.py', lanzador)
         self.assertNotIn('robotiq_2f_85_moveit_config', lanzador)

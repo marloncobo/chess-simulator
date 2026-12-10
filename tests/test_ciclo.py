@@ -1,23 +1,14 @@
 import contextlib
-import importlib.util
 import io
 import json
 from pathlib import Path
-import sys
 import tempfile
 from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
 
-# Planificar no necesita ROS: los módulos de ROS se importan solo al mover.
-carpeta = Path(__file__).resolve().parents[1]/'brazo_kinova'
-sys.path.insert(0, str(carpeta))
-try:
-    spec = importlib.util.spec_from_file_location('ciclo', carpeta/'ciclo.py')
-    ciclo = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(ciclo)
-finally:
-    sys.path.pop(0)
+from brazo_kinova.control import ciclo
+from brazo_kinova.rutas import KINOVA
 
 E4 = {'tipo': 'P', 'color': 'BLANCA', 'casilla': 'e4'}
 PINZA_OK = SimpleNamespace(position=.55, reached_goal=True, stalled=False)
@@ -37,7 +28,7 @@ class CicloTest(unittest.TestCase):
         return resultado, salida.getvalue()
 
     def test_ejemplo_de_dos_camaras(self):
-        deteccion = ciclo.leer_deteccion(ciclo.ESCENA.with_name('deteccion_ejemplo.json'))
+        deteccion = ciclo.leer_deteccion(KINOVA / 'ejemplos' / 'deteccion_ejemplo.json')
         self.assertEqual(deteccion.piezas, [E4, {'tipo': 'C', 'color': 'NEGRA', 'casilla': 'c6'}])
         self.assertEqual(deteccion.dudosas, frozenset())
 

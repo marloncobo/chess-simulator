@@ -2,7 +2,7 @@
 
 Se compararon posiciones y tamaños del tablero en sesiones ROS independientes
 de la simulación abierta. No se ejecutó ningún movimiento ni se modificó
-`escena_virtual.json`. Se usó el modelo Kortex Lite, grupo `arm`, montaje
+[escena_virtual.json](../brazo_kinova/config/escena_virtual.json). Se usó el modelo Kortex Lite, grupo `arm`, montaje
 `end_effector_link`, orientación fija Rx(pi), tablero alineado con la base y
 superficie a z=0. Todas las alturas se refieren al montaje, no al punto de agarre.
 
@@ -57,7 +57,7 @@ En Ubuntu, desde la raíz del proyecto, con ROS y el workspace cargados:
 ```bash
 source /opt/ros/humble/setup.bash
 source ~/kinova_revision/ros2_ws/install/setup.bash
-python3 brazo_kinova/evaluar_alcance.py
+python3 -m brazo_kinova.simulacion.evaluar_alcance
 ```
 
 El programa inicia su propia simulación sin ventanas y sin tablero inicial,
@@ -68,7 +68,7 @@ El tablero y brazo de la GUI actual permanecen en su dominio habitual.
 Ensayo afinado de tablero vacío y movimientos verticales:
 
 ```bash
-python3 brazo_kinova/evaluar_alcance.py \
+python3 -m brazo_kinova.simulacion.evaluar_alcance \
   --lados 0.40 --centros 0.317 0.318 0.319 \
   --altura 0.18 --subida 0.03 \
   --intentos 12 --tiempo-ik 0.075 \

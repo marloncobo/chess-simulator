@@ -1,21 +1,10 @@
-import importlib.util
-from pathlib import Path
-import sys
 import unittest
 
 from chess_simulator.coordenadas_tablero import TableroFisico
 
-CARPETA = Path(__file__).resolve().parents[1]/'brazo_kinova'
-sys.path.insert(0, str(CARPETA))
-try:
-    spec = importlib.util.spec_from_file_location('conversion', CARPETA/'conversion.py')
-    conversion = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(conversion)
-    spec = importlib.util.spec_from_file_location('escena_virtual', CARPETA/'escena_virtual.py')
-    escena = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(escena)
-finally:
-    sys.path.pop(0)
+from brazo_kinova.control import conversion
+from brazo_kinova.rutas import CONFIG
+from brazo_kinova.simulacion import escena_virtual as escena
 
 # Tabla confirmada con la calibración del montaje real (GUI de mover_xyz).
 TABLA = {'a8': (.150, -.175), 'h8': (.150, .175), 'e4': (.350, .025),
@@ -126,7 +115,7 @@ class EscenaVirtualTest(unittest.TestCase):
                     self.assertAlmostEqual(y, ey)
 
     def test_puntas_de_la_pinza_sobre_el_tablero_al_agarrar(self):
-        datos = __import__('json').loads((CARPETA/'agarre.json').read_text(encoding='utf-8'))
+        datos = __import__('json').loads((CONFIG/'agarre.json').read_text(encoding='utf-8'))
         puntas = min(datos['agarre_y'], datos['colocacion_y']) - .130   # tool_frame bajo el montaje
         self.assertGreater(puntas, self.config['superficie_z_m'])
 

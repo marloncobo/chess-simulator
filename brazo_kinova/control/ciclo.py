@@ -6,9 +6,9 @@ origen y que el destino esté libre, y calcula el agarre en el centro de cada
 casilla (conversion.py). Solo mueve el brazo con confirmación explícita.
 
 Uso, con la simulación o el robot conectados en otra terminal:
-    python3 brazo_kinova/ciclo.py datos/deteccion_brazo.json e4 e5
+    python3 -m brazo_kinova.control.ciclo datos/deteccion_brazo.json e4 e5
         solo imprime el plan; el brazo no se mueve (no necesita ROS)
-    python3 brazo_kinova/ciclo.py datos/deteccion_brazo.json e4 e5 --confirmar
+    python3 -m brazo_kinova.control.ciclo datos/deteccion_brazo.json e4 e5 --confirmar
         ejecuta el plan
 
 La detección la escribe la prueba de dos cámaras con --guardar-deteccion:
@@ -26,9 +26,9 @@ import json
 from pathlib import Path
 import time
 
-import agarre
-from conversion import cargar_base, casilla_a_gui, indices
-from escena_virtual import CONFIG as ESCENA, cargar_config
+from brazo_kinova.control import agarre
+from brazo_kinova.control.conversion import cargar_base, casilla_a_gui, indices
+from brazo_kinova.simulacion.escena_virtual import CONFIG as ESCENA, cargar_config
 
 TIPOS = frozenset('TCADRP')
 COLORES = ('BLANCA', 'NEGRA', 'DUDOSA')

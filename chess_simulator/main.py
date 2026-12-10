@@ -186,7 +186,7 @@ def main(argv=None):
     parser.add_argument("--tablero", type=Path, help="Perfil físico JSON con dimensiones en metros")
     parser.add_argument("--contexto-calibracion", help="Identificador del montaje/lente/zoom/recorte; cambiarlo exige recalibrar")
     parser.add_argument("--guardar-deteccion", type=Path,
-                        help="JSON para brazo_kinova/ciclo.py; se escribe cuando la escena queda quieta "
+                        help="JSON para brazo_kinova.control.ciclo; se escribe cuando la escena queda quieta "
                              "(requiere --camara y --tablero)")
     parser.add_argument("--quietud-umbral", type=float, default=4.0,
                         help="Diferencia media en gris del tablero enderezado que cuenta como quieto (provisional)")

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Secuencia de agarre y colocación: de una casilla a otra.
 
-Uso, con la simulación abierta en otra terminal (./simular_brazo.sh --sin-gui):
-    python3 brazo_kinova/agarre.py c3 f5             ejecuta la secuencia
-    python3 brazo_kinova/agarre.py c3 f5 --mostrar   solo imprime los pasos (sin ROS)
+Uso, con la simulación abierta en otra terminal (bash brazo_kinova/simular_brazo.sh --sin-gui):
+    python3 -m brazo_kinova.control.agarre c3 f5             ejecuta la secuencia
+    python3 -m brazo_kinova.control.agarre c3 f5 --mostrar   solo imprime los pasos (sin ROS)
 
 Cada casilla se convierte a coordenadas del brazo con conversion.py y la
 referencia medida de base_tablero.json. Siempre se va al centro de la casilla.
@@ -21,12 +21,13 @@ import math
 from pathlib import Path
 import threading
 
-from conversion import cargar_base, casilla_a_base
-from escena_virtual import CONFIG as ESCENA, cargar_config
+from brazo_kinova.control.conversion import cargar_base, casilla_a_base
+from brazo_kinova.simulacion.escena_virtual import CONFIG as ESCENA, cargar_config
+from brazo_kinova.rutas import CONFIG
 
 # Los módulos de ROS se importan solo al mover el brazo: planificar y mostrar
 # los pasos funciona sin ROS.
-AGARRE = Path(__file__).with_name('agarre.json')
+AGARRE = CONFIG / 'agarre.json'
 PINZA = '/gen3_lite_2f_gripper_controller/gripper_cmd'
 RANGO_PINZA = (0.0, 0.96)   # right_finger_bottom_joint en el URDF del Gen3 Lite 2F
 # Y de la GUI admitida. Ningún punto de la secuencia puede quedar por debajo de
@@ -117,7 +118,7 @@ def imprimir_pasos(pasos):
 
 def mover(brazo, punto, preparar):
     """Llama a Brazo.mover y espera su resultado; lanza RuntimeError si falla."""
-    from mover_xyz import ESPERA_MAX, MENSAJES
+    from brazo_kinova.control.mover_xyz import ESPERA_MAX, MENSAJES
     terminado, caja = threading.Event(), {}
 
     def fin(codigo):
@@ -199,7 +200,7 @@ def sesion_ros():
     from rclpy.action import ActionClient
     from rclpy.executors import SingleThreadedExecutor
     from rclpy.signals import SignalHandlerOptions
-    from mover_xyz import Brazo
+    from brazo_kinova.control.mover_xyz import Brazo
     rclpy.init(signal_handler_options=SignalHandlerOptions.NO)
     brazo = Brazo()
     pinza = ActionClient(brazo, GripperCommand, PINZA)
@@ -214,7 +215,7 @@ def sesion_ros():
                 break
             espera.wait(1)
         else:
-            raise RuntimeError('MoveIt no responde. Lanza ./simular_brazo.sh primero.')
+            raise RuntimeError('MoveIt no responde. Lanza bash brazo_kinova/simular_brazo.sh primero.')
         if not pinza.wait_for_server(timeout_sec=10):
             raise RuntimeError(f'No aparece el action server de la pinza ({PINZA}).')
         yield brazo, pinza

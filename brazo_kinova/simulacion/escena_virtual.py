@@ -10,12 +10,13 @@ import json
 import math
 from pathlib import Path
 
-from conversion import cargar_base, casilla_a_gui
+from brazo_kinova.control.conversion import cargar_base, casilla_a_gui
+from brazo_kinova.rutas import CONFIG as DIRECTORIO_CONFIG
 
 FRAME = 'base_link'
 TABLERO = 'semillero_tablero_virtual'
 PIEZA = 'semillero_pieza_virtual'
-CONFIG = Path(__file__).with_name('escena_virtual.json')
+CONFIG = DIRECTORIO_CONFIG / 'escena_virtual.json'
 
 # Las casillas salen de conversion.py y base_tablero.json (la referencia medida):
 # la fila 8 es la más próxima a la base y las filas 8→1 avanzan en +X de
@@ -71,7 +72,7 @@ def pose(x, y, z):
     return p
 
 
-def objetos(config):
+def objetos(config, incluir_pieza=True):
     from moveit_msgs.msg import CollisionObject
     from shape_msgs.msg import SolidPrimitive
     tablero = CollisionObject()
@@ -84,6 +85,9 @@ def objetos(config):
     tablero.primitive_poses = [pose(config['centro_x_m'], config['centro_y_m'],
                                      config['superficie_z_m']-config['grosor_tablero_m']/2)]
     tablero.operation = CollisionObject.ADD
+    if not incluir_pieza:
+        return [tablero]
+
     pieza = CollisionObject()
     pieza.id, pieza.header.frame_id = PIEZA, FRAME
     cilindro = SolidPrimitive()
@@ -96,7 +100,7 @@ def objetos(config):
     return [tablero, pieza]
 
 
-def marcas(config):
+def marcas(config, incluir_pieza=True):
     from visualization_msgs.msg import Marker, MarkerArray
     resultado = MarkerArray()
 
@@ -119,10 +123,8 @@ def marcas(config):
             color = (0.83, 0.74, 0.58, 1.0) if (fila+columna)%2 else (0.22, 0.14, 0.09, 1.0)
             agregar(Marker.CUBE, pose(x, y, z-config['grosor_tablero_m']/2),
                     (paso_x, paso_y, float(config['grosor_tablero_m'])), color)
-    x, y = centro_casilla(config, config['casilla_pieza'])
-    agregar(Marker.CYLINDER, pose(x, y, z+config['altura_pieza_m']/2),
-            (float(config['diametro_pieza_m']), float(config['diametro_pieza_m']),
-             float(config['altura_pieza_m'])), (0.95, 0.95, 0.95, 1.0))
+    if incluir_pieza:
+        resultado.markers.append(marca_pieza(config, casilla=config['casilla_pieza']))
     for casilla in ('a1', 'h1', 'a8', 'h8'):
         x, y = centro_casilla(config, casilla)
         m = agregar(Marker.TEXT_VIEW_FACING, pose(x, y, z+0.006),
@@ -131,7 +133,31 @@ def marcas(config):
     return resultado
 
 
-def crear_nodo(config):
+def marca_pieza(config, *, casilla=None, altura_agarre=None, efector=None):
+    from visualization_msgs.msg import Marker
+
+    m = Marker()
+    m.ns, m.id = 'semillero_pieza', 100
+    m.type, m.action = Marker.CYLINDER, Marker.ADD
+    altura = float(config['altura_pieza_m'])
+    superficie = config['superficie_z_m']
+    if efector is None:
+        x, y = centro_casilla(config, casilla)
+        m.header.frame_id = FRAME
+        m.pose = pose(x, y, superficie + altura/2)
+    else:
+        m.header.frame_id = efector
+        m.frame_locked = True
+        # Con la pinza hacia abajo, el eje Z del efector apunta al tablero.
+        m.pose = pose(0, 0, altura_agarre - superficie - altura/2)
+    m.scale.x = m.scale.y = float(config['diametro_pieza_m'])
+    m.scale.z = altura
+    m.color.r = m.color.g = m.color.b = 0.95
+    m.color.a = 1.0
+    return m
+
+
+def crear_nodo(config, incluir_pieza=True):
     """Nodo que publica la escena; importa ROS solo aquí."""
     import rclpy
     from rclpy.node import Node
@@ -146,7 +172,7 @@ def crear_nodo(config):
             self.aplicar = self.create_client(ApplyPlanningScene, '/apply_planning_scene')
             qos = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)
             self.publicador = self.create_publisher(MarkerArray, '/semillero/escena_virtual', qos)
-            self.marcadores = marcas(config)
+            self.marcadores = marcas(config, incluir_pieza)
 
         def iniciar(self):
             if not self.aplicar.wait_for_service(timeout_sec=30):
@@ -154,7 +180,7 @@ def crear_nodo(config):
             solicitud = ApplyPlanningScene.Request()
             solicitud.scene.is_diff = True
             solicitud.scene.robot_state.is_diff = True
-            solicitud.scene.world.collision_objects = objetos(self.config)
+            solicitud.scene.world.collision_objects = objetos(self.config, incluir_pieza)
             futuro = self.aplicar.call_async(solicitud)
             rclpy.spin_until_future_complete(self, futuro, timeout_sec=10)
             if not futuro.done() or not futuro.result().success:
@@ -162,6 +188,9 @@ def crear_nodo(config):
             self.publicador.publish(self.marcadores)
             # Reenvía las marcas para suscriptores RViz que se conecten más tarde.
             self.create_timer(1.0, lambda: self.publicador.publish(self.marcadores))
+            if not incluir_pieza:
+                self.get_logger().info('Tablero añadido a MoveIt. La GUI publica la pieza del ciclo.')
+                return
             x, y = centro_casilla(self.config, self.config['casilla_pieza'])
             self.get_logger().info(
                 f"Tablero y pieza añadidos a MoveIt. Pieza en {self.config['casilla_pieza']}: "
@@ -174,15 +203,19 @@ def crear_nodo(config):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--config', type=Path, default=CONFIG)
+    parser.add_argument('--solo-tablero', action='store_true',
+                        help='La GUI publica la pieza durante el ciclo simulado')
     args = parser.parse_args()
     config = cargar_config(args.config)
     import rclpy
+    from rclpy.executors import ExternalShutdownException
+
     rclpy.init()
-    node = crear_nodo(config)
+    node = crear_nodo(config, incluir_pieza=not args.solo_tablero)
     try:
         node.iniciar()
         rclpy.spin(node)
-    except KeyboardInterrupt:
+    except (KeyboardInterrupt, ExternalShutdownException):
         pass
     finally:
         node.destroy_node()

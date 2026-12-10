@@ -1,19 +1,9 @@
-import importlib.util
 import json
 from pathlib import Path
-import sys
 import tempfile
 import unittest
 
-# Planificar no necesita ROS: los módulos de ROS se importan solo al mover.
-carpeta = Path(__file__).resolve().parents[1]/'brazo_kinova'
-sys.path.insert(0, str(carpeta))
-try:
-    spec = importlib.util.spec_from_file_location('agarre', carpeta/'agarre.py')
-    agarre = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(agarre)
-finally:
-    sys.path.pop(0)
+from brazo_kinova.control import agarre
 
 
 class SecuenciaTest(unittest.TestCase):

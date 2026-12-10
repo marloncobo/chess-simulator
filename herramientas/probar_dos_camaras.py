@@ -64,9 +64,22 @@ def argumentos(argv=None):
     parser.add_argument("--contexto-calibracion", help="Identificador de montaje/lente/zoom/recorte")
     parser.add_argument("--max-discrepancia-m", type=float, help="Tolerancia de discrepancia entre apoyos, en metros")
     parser.add_argument("--guardar-deteccion", type=Path,
-                        help="JSON para brazo_kinova/ciclo.py con la posición confirmada del tablero "
+                        help="JSON para brazo_kinova.control.ciclo con la posición confirmada del tablero "
                              "(requiere --detectar); se reescribe cada vez que cambia")
+    parser.add_argument("--stockfish", type=Path, metavar="EJECUTABLE",
+                        help="Jugar con blancas contra Stockfish en Pygame (requiere --detectar)")
     args = parser.parse_args(argv)
+    if args.stockfish is not None:
+        if not args.detectar:
+            parser.error("--stockfish requiere --detectar")
+        if not args.stockfish.is_file():
+            parser.error(f"No existe el ejecutable de Stockfish: {args.stockfish}")
+        args.stockfish = args.stockfish.resolve()
+        try:
+            import chess.engine
+            import pygame
+        except ImportError as error:
+            parser.error(f"Instale requirements-ui.txt para usar --stockfish ({error})")
     args.tablero_fisico = None
     if args.tablero:
         from chess_simulator.calibracion import cargar_tablero

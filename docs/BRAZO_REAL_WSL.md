@@ -7,6 +7,17 @@ y el workspace Kortex compilado.
 Los parámetros de lanzamiento se comprobaron contra los paquetes instalados.
 La conexión y ejecución con el brazo físico todavía requieren validación.
 
+## Lanzador del brazo físico
+
+Después de comprobar la conexión de red, puedes iniciar el driver Kortex,
+MoveIt, RViz y la GUI juntos desde Ubuntu en la raíz del proyecto.
+
+```bash
+python3 -m brazo_kinova.real.conectar_brazo_real --workspace "$HOME/ros2_ws"
+```
+
+Los pasos siguientes detallan la conexión y el arranque por terminal.
+
 ## 1. Comprobar la conexión de red
 
 Conecta y enciende el brazo según las instrucciones de su fabricante. Usa su IP
@@ -134,9 +145,9 @@ source ~/kinova_revision/ros2_ws/install/setup.bash
 export ROS_DOMAIN_ID=74
 export ROS_LOCALHOST_ONLY=1
 
-rviz2 -d brazo_kinova/brazo.rviz &
+rviz2 -d brazo_kinova/config/brazo.rviz &
 
-python3 brazo_kinova/mover_xyz.py
+python3 -m brazo_kinova.control.mover_xyz
 ```
 
 RViz muestra el estado del brazo y la ventana «Kinova Gen3 Lite — Mover a…»

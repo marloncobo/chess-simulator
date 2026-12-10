@@ -8,14 +8,16 @@ las coordenadas ROS (x adelante, y izquierda, z arriba).
 
 Uso:
     Terminal 1 (simulación MoveIt + RViz):
-        ./simular_brazo.sh
+        bash brazo_kinova/simular_brazo.sh
 
     Terminal 2:
         source /opt/ros/humble/setup.bash
         source ~/ros2_ws/install/setup.bash
-        python3 ~/ros2_ws/mover_xyz.py
+        python3 -m brazo_kinova.control.mover_xyz --simulado
 """
 
+import argparse
+from collections import deque
 import math
 import copy
 import queue
@@ -39,6 +41,9 @@ from rclpy.executors import SingleThreadedExecutor
 from rclpy.node import Node
 from rclpy.signals import SignalHandlerOptions
 
+from rclpy.qos import DurabilityPolicy, QoSProfile
+from visualization_msgs.msg import MarkerArray
+
 GRUPO = "arm"                # grupo de planificación de gen3_lite.srdf
 EEF = "end_effector_link"    # link que se lleva a la coordenada
 BASE = "base_link"           # frame en el que se interpretan x, y, z
@@ -54,6 +59,7 @@ PINZA = "/gen3_lite_2f_gripper_controller/gripper_cmd"
 # Comando = ángulo de right_finger_bottom_joint en radianes (el URDF admite 0.0-0.96).
 # Medidos en el robot real; los mismos que agarre.json y cinematica_local/move_a_to_b.py.
 PINZA_ABIERTA, PINZA_CERRADA = 0.55, 0.90
+LIMITE_PINZA_SIMULADA = 0.96
 FUERZA_ABRIR, FUERZA_CERRAR = 50.0, 40.0
 
 
@@ -153,8 +159,9 @@ MENSAJES = {
 class Brazo(Node):
     """Manda la coordenada al action /move_action de MoveIt."""
 
-    def __init__(self):
+    def __init__(self, *, pinza_simulada=False):
         super().__init__("mover_xyz")
+        self.pinza_simulada = pinza_simulada
         self.cliente = ActionClient(self, MoveGroup, "/move_action")
         self.ejecutor = ActionClient(self, ExecuteTrajectory, "/execute_trajectory")
         self.cartesiano = self.create_client(GetCartesianPath, "/compute_cartesian_path")
@@ -462,7 +469,10 @@ class Brazo(Node):
         self.ocupado = True
         self.cancelado = False
         meta = GripperCommand.Goal()
-        meta.command.position, meta.command.max_effort = float(posicion), float(fuerza)
+        # El modelo ficticio abre al aumentar el ángulo. El driver físico
+        # recibe la calibración medida, que aumenta al cerrar.
+        meta.command.position = float(LIMITE_PINZA_SIMULADA - posicion if self.pinza_simulada else posicion)
+        meta.command.max_effort = float(fuerza)
 
         def terminar(texto, exito):
             self.ocupado = False
@@ -508,11 +518,17 @@ class Brazo(Node):
 
 
 class App:
-    def __init__(self, root, brazo):
+    def __init__(self, root, brazo, tablero=None):
         self.root, self.brazo = root, brazo
         self.resultados = queue.Queue()
         self.en_movimiento = False
         self.espera = None
+        self.tablero = tablero
+        self.pasos_ciclo = deque()
+        self.paso_ciclo = None
+        self.ciclo_cancelado = False
+        self.pieza_en_pinza = False
+        self.boton_traslado = None
         root.title("Kinova Gen3 Lite — Mover a (x, y, z)")
 
         marco = ttk.Frame(root, padding=16)
@@ -556,6 +572,31 @@ class App:
                         variable=self.permitir_curva).grid(row=8, column=0, columnspan=4)
         self.estado = ttk.Label(marco, text="Gen3 Lite: preparar también se mueve al XYZ indicado. XYZ es el montaje de la pinza, no las puntas.", foreground="gray", wraplength=320)
         self.estado.grid(row=9, column=0, columnspan=4)
+        if tablero is not None:
+            from brazo_kinova.control.agarre import cargar_agarre
+            from brazo_kinova.control.conversion import cargar_base
+
+            self.base_tablero = cargar_base()
+            self.agarre = cargar_agarre()
+            # Retirada lateral provisional para la simulación. El punto seguro
+            # del ciclo físico se conserva en agarre.json.
+            borde = tablero["centro_y_m"] - tablero["ancho_tablero_m"]/2
+            self.agarre["posicion_segura_base_m"] = {"x": 0.20, "y": borde - 0.03, "z": 0.30}
+            qos = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)
+            self.publicador_pieza = brazo.create_publisher(MarkerArray, "/semillero/escena_virtual", qos)
+            self.mostrar_pieza(tablero["casilla_pieza"])
+            controles = ttk.LabelFrame(marco, text="Traslado sobre el tablero virtual", padding=8)
+            controles.grid(row=10, column=0, columnspan=4, pady=(10, 0))
+            ttk.Label(controles, text="Origen").grid(row=0, column=0)
+            ttk.Label(controles, text="Destino").grid(row=0, column=2)
+            self.origen = ttk.Entry(controles, width=5, justify="center")
+            self.destino = ttk.Entry(controles, width=5, justify="center")
+            for entrada, casilla, columna in ((self.origen, "e4", 1), (self.destino, "e5", 3)):
+                entrada.insert(0, casilla)
+                entrada.grid(row=0, column=columna, padx=4)
+            self.boton_traslado = ttk.Button(controles, text="Mover entre casillas",
+                                             command=self.mover_entre_casillas)
+            self.boton_traslado.grid(row=1, column=0, columnspan=4, pady=(6, 0))
         self.root.after(100, self.recibir)
 
     def recibir(self):
@@ -584,32 +625,96 @@ class App:
                                foreground="#c62828")
             return
         if not self.brazo.listo():
-            self.estado.config(text="MoveIt no responde. Lanza ./simular_brazo.sh",
+            self.estado.config(text="MoveIt no responde. Lanza bash brazo_kinova/simular_brazo.sh",
                                foreground="#c62828")
             return
-        self.boton.config(state="disabled")
-        self.preparar.config(state="disabled")
-        self.en_movimiento = True
-        self.estado.config(text=f"Moviendo a ({x}, {y}, {z})…", foreground="#1565c0")
+        self.enviar_movimiento((x, z, y), f"Moviendo a ({x}, {y}, {z})…", preparar,
+                               self.permitir_curva.get())
+
+    def mover_entre_casillas(self):
+        from brazo_kinova.control.agarre import secuencia
+
+        if self.en_movimiento:
+            return
+        origen = self.origen.get().strip().lower()
+        destino = self.destino.get().strip().lower()
+        try:
+            pasos = secuencia(origen, destino, {}, self.base_tablero, self.agarre)
+        except ValueError as error:
+            self.estado.config(text=str(error), foreground="#c62828")
+            return
+        if not self.brazo.listo():
+            self.estado.config(text="MoveIt todavía no está listo.", foreground="#c62828")
+            return
+
+        if self.pieza_en_pinza:
+            self.estado.config(text="La pieza sigue en la pinza. Reinicia la simulación.",
+                               foreground="#c62828")
+            return
+        if not self.brazo.pinza.server_is_ready():
+            self.estado.config(text="El controlador de la pinza todavía no está listo.",
+                               foreground="#c62828")
+            return
+
+        self.ciclo_cancelado = False
+        self.destino_ciclo = destino
+        self.mostrar_pieza(origen)
+        self.pasos_ciclo.extend(pasos)
+        self.enviar_paso()
+
+    def mostrar_pieza(self, casilla=None):
+        from brazo_kinova.simulacion.escena_virtual import marca_pieza
+
+        marca = marca_pieza(self.tablero, casilla=casilla,
+                            altura_agarre=self.agarre["agarre_y"],
+                            efector=EEF if self.pieza_en_pinza else None)
+        self.publicador_pieza.publish(MarkerArray(markers=[marca]))
+
+    def enviar_paso(self):
+        self.paso_ciclo = self.pasos_ciclo.popleft()
+        letra, texto, tipo, valor = self.paso_ciclo
+        mensaje = f"{letra}) {texto}…"
+        if tipo == "pinza":
+            abrir = valor == "abrir"
+            self.bloquear(True)
+            self.estado.config(text=mensaje, foreground="#1565c0")
+            posicion = self.agarre["pinza_abierta" if abrir else "pinza_cerrada"]
+            fuerza = self.agarre["fuerza_abrir" if abrir else "fuerza_cerrar"]
+            self.brazo.mover_pinza(posicion, fuerza, self.resultados.put)
+            self.espera = self.root.after(ESPERA_MAX * 1000, self.sin_respuesta)
+        else:
+            self.enviar_movimiento(valor, mensaje, preparar=(tipo == "preparar"),
+                                   permitir_curva=(letra in ("e", "h")))
+
+    def bloquear(self, activo):
+        self.en_movimiento = activo
+        estado = "disabled" if activo else "normal"
+        self.boton.config(state=estado)
+        self.preparar.config(state=estado)
+        if self.boton_traslado is not None:
+            self.boton_traslado.config(state=estado)
+
+    def enviar_movimiento(self, punto, mensaje, preparar=False, permitir_curva=False):
+        self.bloquear(True)
+        self.estado.config(text=mensaje, foreground="#1565c0")
         # Una cola evita manipular Tkinter desde el hilo de ROS.
-        self.brazo.mover(x, z, y, self.resultados.put, preparar=preparar,
-                         permitir_curva=self.permitir_curva.get())
-        # Al agotar el tiempo se cancela sin permitir ejecuciones superpuestas.
+        self.brazo.mover(*punto, self.resultados.put, preparar=preparar,
+                         permitir_curva=permitir_curva)
         self.espera = self.root.after(ESPERA_MAX * 1000, self.sin_respuesta)
 
     def pinza(self, abrir):
         """Abre o cierra la pinza; mientras tanto no se aceptan otras órdenes."""
         if self.en_movimiento:
             return
-        self.boton.config(state="disabled")
-        self.preparar.config(state="disabled")
-        self.en_movimiento = True
+        self.bloquear(True)
         self.estado.config(text="Abriendo pinza…" if abrir else "Cerrando pinza…", foreground="#1565c0")
         self.brazo.mover_pinza(PINZA_ABIERTA if abrir else PINZA_CERRADA,
                                FUERZA_ABRIR if abrir else FUERZA_CERRAR, self.resultados.put)
         self.espera = self.root.after(ESPERA_MAX * 1000, self.sin_respuesta)
 
     def sin_respuesta(self):
+        self.ciclo_cancelado = self.paso_ciclo is not None
+        self.pasos_ciclo.clear()
         self.brazo.cancelar()
         self.estado.config(text="Tiempo agotado: cancelación solicitada; esperando confirmación. No se enviarán otras órdenes.",
                            foreground="#c62828")
@@ -618,9 +723,33 @@ class App:
         if self.espera is not None:
             self.root.after_cancel(self.espera)
             self.espera = None
-        self.en_movimiento = False
-        self.boton.config(state="normal")
-        self.preparar.config(state="normal")
+        paso, self.paso_ciclo = self.paso_ciclo, None
+        if paso is not None:
+            letra, texto, _, _ = paso
+            exito = codigo[1] if isinstance(codigo, tuple) else codigo == 1
+            if exito and letra == "c":
+                self.pieza_en_pinza = True
+                self.mostrar_pieza()
+            elif exito and letra == "g":
+                self.pieza_en_pinza = False
+                self.mostrar_pieza(self.destino_ciclo)
+            if exito and self.pasos_ciclo:
+                self.enviar_paso()
+                return
+            self.pasos_ciclo.clear()
+            if exito and not self.ciclo_cancelado:
+                self.bloquear(False)
+                self.estado.config(text=f"Pieza en {self.destino_ciclo}. Brazo fuera del tablero.",
+                                   foreground="#2e7d32")
+                return
+            detalle = codigo[0] if isinstance(codigo, tuple) else MENSAJES.get(codigo, str(codigo))
+            if self.ciclo_cancelado:
+                detalle = "Se agotó el tiempo; se solicitó cancelar."
+            self.bloquear(False)
+            self.estado.config(text=f"Ciclo detenido en {letra}) {texto}. {detalle}",
+                               foreground="#c62828")
+            return
+        self.bloquear(False)
         if isinstance(codigo, tuple):   # (texto, éxito) de la pinza
             texto, exito = codigo
             self.estado.config(text=texto, foreground="#2e7d32" if exito else "#c62828")
@@ -636,10 +765,21 @@ class App:
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--simulado", action="store_true",
+                        help="Usa la convención angular de la pinza ficticia")
+    parser.add_argument("--tablero-virtual", action="store_true",
+                        help="Habilita el traslado entre casillas en hardware ficticio")
+    args = parser.parse_args()
+    tablero = None
+    if args.tablero_virtual:
+        from brazo_kinova.simulacion.escena_virtual import CONFIG, cargar_config
+
+        tablero = cargar_config(CONFIG)
     # Ctrl + C lo gestiona la ventana (cerrándola); el manejador de rclpy solo
     # apagaría ROS y dejaría la ventana abierta y sin respuesta.
     rclpy.init(signal_handler_options=SignalHandlerOptions.NO)
-    brazo = Brazo()
+    brazo = Brazo(pinza_simulada=args.simulado)
     # Hay que poder parar el executor antes de destruir el nodo, o rclpy
     # aborta el proceso al salir ("terminate called without an active exception").
     executor = SingleThreadedExecutor()
@@ -648,7 +788,7 @@ def main():
     hilo.start()
     try:
         root = tk.Tk()
-        App(root, brazo)
+        App(root, brazo, tablero)
         root.protocol("WM_DELETE_WINDOW", root.destroy)   # la X cierra el programa
         # Ctrl + C y Ctrl + Z (en la terminal o en la ventana) cierran la
         # interfaz, igual que la X. Ctrl + Z normalmente solo pausa el

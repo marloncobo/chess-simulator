@@ -23,14 +23,16 @@ Brazo.mover() recibe el frame ROS base_link, que es (X, Z, Y) de la GUI.
 Las funciones *_camara usan el sistema de la cámara (origen a8, X hacia h8,
 Y hacia a1, metros), como chess_simulator/coordenadas_tablero.py.
 
-No usa ROS. Uso: python3 brazo_kinova/conversion.py e4 [a8 …]
+No usa ROS. Uso: python3 -m brazo_kinova.control.conversion e4 [a8 …]
 """
 import json
 import math
 from pathlib import Path
 import sys
 
-BASE = Path(__file__).with_name('base_tablero.json')
+from brazo_kinova.rutas import CONFIG
+
+BASE = CONFIG / 'base_tablero.json'
 ESTADOS = ('provisional', 'medido')
 COLUMNAS = 'abcdefgh'
 

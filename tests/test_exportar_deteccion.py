@@ -1,7 +1,5 @@
-import importlib.util
 import json
 from pathlib import Path
-import sys
 import tempfile
 from types import SimpleNamespace
 import unittest
@@ -9,6 +7,7 @@ from unittest.mock import patch
 
 import numpy as np
 
+from brazo_kinova.control import ciclo
 from chess_simulator.coordenadas_tablero import TableroFisico
 from chess_simulator.exportar_deteccion import (ExportadorDeteccion, ExportadorPosicion,
                                                 deteccion_de_posicion, guardar_atomico,
@@ -21,15 +20,6 @@ ESQUINAS = [(0, 0), (800, 0), (800, 800), (0, 800)]
 TABLERO = TableroFisico("real", .40, .3975)
 FONDO = np.random.default_rng(1).integers(0, 255, (800, 800, 3), dtype=np.uint8)
 
-# ciclo.py se carga sin ROS: solo se usa validar_deteccion; no se conecta el brazo.
-carpeta = Path(__file__).resolve().parents[1]/"brazo_kinova"
-sys.path.insert(0, str(carpeta))
-try:
-    spec = importlib.util.spec_from_file_location("ciclo", carpeta/"ciclo.py")
-    ciclo = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(ciclo)
-finally:
-    sys.path.pop(0)
 
 
 def deteccion(x, y, pieza="C", color="BLANCA", conf=.9):

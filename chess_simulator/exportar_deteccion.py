@@ -1,8 +1,8 @@
-"""Detección de la cámara → JSON para brazo_kinova/ciclo.py. No abre cámaras ni ventanas.
+"""Detección de la cámara → JSON para brazo_kinova.control.ciclo. No abre cámaras ni ventanas.
 
 Dos cámaras (ExportadorPosicion): guarda la posición confirmada que muestra
 el tablero, {"piezas": [{"tipo", "color", "casilla"}], "dudosas": [...]}.
-El brazo va al centro de cada casilla (brazo_kinova/conversion.py).
+El brazo va al centro de cada casilla (brazo_kinova.control.conversion).
 
 Una cámara (ExportadorDeteccion): lista de {"tipo", "color", "casilla", "x_m", "y_m"}; tipo T/C/A/D/R/P,
 color BLANCA/NEGRA/DUDOSA, (x_m, y_m) en metros desde a8 con TableroFisico.a_metros
@@ -30,7 +30,7 @@ def traducir(codigo):
 
 
 def casilla_en_metros(x_m, y_m, tablero):
-    """Casilla que contiene el punto, con la misma regla que brazo_kinova/conversion.py."""
+    """Casilla que contiene el punto, con la misma regla que brazo_kinova.control.conversion."""
     if not (0 <= x_m <= tablero.ancho_m and 0 <= y_m <= tablero.alto_m):
         return None
     columna = min(7, int(x_m / (tablero.ancho_m / 8)))
@@ -123,7 +123,7 @@ class ExportadorDeteccion:
 
 
 def deteccion_de_posicion(posicion, dudosas, secuencia):
-    """Posición confirmada del seguimiento → objeto JSON para brazo_kinova/ciclo.py."""
+    """Posición confirmada del seguimiento → objeto JSON para brazo_kinova.control.ciclo."""
     piezas = [{"tipo": tipo, "color": color, "casilla": nombre(f, c)}
               for f in range(8) for c in range(8) if posicion[f][c]
               for tipo, color in [traducir(posicion[f][c])]]

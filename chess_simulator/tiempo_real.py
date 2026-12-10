@@ -28,7 +28,7 @@ def ejecutar(modelo, source=1, backend="auto", punto="base", duracion=None, conf
     flujo = FlujoVivo(modelo, source, backend, punto, confianza, parametros_hsv=parametros_hsv)
     seguimiento = SeguimientoPorCasilla()
     filtro = FiltroEscena()
-    # Solo con --guardar-deteccion: JSON para brazo_kinova/ciclo.py, una vez por escena quieta.
+    # Solo con --guardar-deteccion: JSON para brazo_kinova.control.ciclo, una vez por escena quieta.
     exportador = (ExportadorDeteccion(guardar_deteccion, tablero_fisico, quietud_umbral, quietud_cuadros)
                   if guardar_deteccion is not None else None)
     aviso_exportacion = None

@@ -51,6 +51,50 @@ def dibujar_piezas(pantalla, fuente, posicion):
             pantalla.blit(texto, (x, y))
 
 
+class TableroPartida:
+    """Ventana de partida atendida por el bucle de las dos cámaras."""
+
+    def __init__(self):
+        pygame.display.init()
+        pygame.font.init()
+        self.pantalla = pygame.display.set_mode((LADO, LADO + 106))
+        pygame.display.set_caption("Ajedrez contra Stockfish")
+        self.fuente = pygame.font.SysFont("segoeuisymbol,dejavusans", int(CASILLA * 0.7))
+        self.fuente_info = pygame.font.SysFont("arial", 18)
+
+    def actualizar(self, partida, aviso):
+        for evento in pygame.event.get():
+            if evento.type == pygame.QUIT:
+                return False
+            if evento.type == pygame.KEYDOWN:
+                if evento.key == pygame.K_ESCAPE:
+                    return False
+                if evento.key == pygame.K_e:
+                    partida.reintentar()
+
+        self.pantalla.fill((30, 30, 35))
+        dibujar_tablero(self.pantalla)
+        dibujar_piezas(self.pantalla, self.fuente, partida.posicion)
+        if partida.ultima_jugada:
+            for casilla in (partida.ultima_jugada[:2], partida.ultima_jugada[2:4]):
+                fila, columna = indices(casilla)
+                pygame.draw.rect(self.pantalla, (35, 125, 200),
+                                 (columna * CASILLA, fila * CASILLA, CASILLA, CASILLA), 3)
+        lineas = [
+            partida.mensaje,
+            aviso or "",
+            "1 / 2 / L en la ventana de cámaras para calibrar · Esc para salir",
+        ]
+        for i, linea in enumerate(lineas):
+            superficie = self.fuente_info.render(linea, True, (240, 240, 240))
+            self.pantalla.blit(superficie, (10, LADO + 8 + i * 28))
+        pygame.display.flip()
+        return True
+
+    def cerrar(self):
+        pygame.quit()
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Tablero conectado a observaciones externas")
     parser.add_argument("--entrada", type=Path,

@@ -1,6 +1,3 @@
-import importlib.util
-from pathlib import Path
-import sys
 import unittest
 from unittest.mock import Mock
 
@@ -10,14 +7,7 @@ except ImportError:
     ROS = False
 else:
     ROS = True
-    carpeta = Path(__file__).resolve().parents[1]/'brazo_kinova'
-    sys.path.insert(0, str(carpeta))
-    try:
-        spec = importlib.util.spec_from_file_location('evaluar_alcance', carpeta/'evaluar_alcance.py')
-        modulo = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(modulo)
-    finally:
-        sys.path.pop(0)
+    from brazo_kinova.simulacion import evaluar_alcance as modulo
 
 
 @unittest.skipUnless(ROS, 'Requiere ROS Humble')

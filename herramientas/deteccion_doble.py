@@ -55,6 +55,7 @@ class SesionDoble:
         self.generaciones = [c.reinicios for c in camaras]
         self.filtros = [FiltroCasillas(), FiltroCasillas()]
         self.seguimiento = SeguimientoPorCasilla(espera_vacio=2.)
+        self.partida = None
         self.revision = self.secuencia = 0
         self.seleccion = None
         self.congelada = None
@@ -67,7 +68,7 @@ class SesionDoble:
         self.movimiento = "Sin movimientos confirmados"
         self.inferencia = 0.
         ruta = getattr(args, "guardar_deteccion", None)
-        # Solo con --guardar-deteccion: JSON para brazo_kinova/ciclo.py.
+        # Solo con --guardar-deteccion: JSON para brazo_kinova.control.ciclo.
         self.exportador = ExportadorPosicion(ruta) if ruta is not None else None
 
     def invalidar(self):
@@ -78,6 +79,8 @@ class SesionDoble:
         self.casillas = {}
         self.filtros = [FiltroCasillas(), FiltroCasillas()]
         self.seguimiento.invalidar("Esperando nuevas vistas estables")
+        if self.partida is not None:
+            self.partida.invalidar()
 
     def comprobar_camaras(self):
         """Un corte del stream no mueve la cámara: la calibración se conserva.
@@ -165,6 +168,8 @@ class SesionDoble:
             self.procedencias = {}
             self.casillas = {}
             self.seguimiento.invalidar("Resultados antiguos; posicion conservada")
+            if self.partida is not None:
+                self.partida.invalidar()
             self.mensaje = "Resultado antiguo descartado; espere imagenes recientes"
             return False
         self.ultimas = vistas
@@ -178,6 +183,8 @@ class SesionDoble:
         self.observacion, self.procedencias = fusionar(observaciones, self.secuencia, tablero=self.tablero_fisico,
                                                           max_discrepancia_m=getattr(self.args, "max_discrepancia_m", None))
         self.casillas = diagnosticar(observaciones, self.observacion)
+        if self.partida is not None:
+            self.partida.recibir(self.observacion, ahora)
         movimiento = self.seguimiento.recibir(self.observacion, ahora, self.procedencias)
         if movimiento:
             self.movimiento = movimiento.texto()
@@ -263,7 +270,14 @@ def ejecutar(args):
     proceso = ctx.Process(target=inferir_par, args=(args.modelo, entrada, salida, parar, args.confianza), daemon=True)
     listo, ocupado, enviado, desde = False, False, None, time.monotonic()
     fallo = None
+    tablero_partida = None
     try:
+        if getattr(args, "stockfish", None) is not None:
+            from chess_simulator.partida_stockfish import PartidaStockfish
+            from chess_simulator.tablero_pygame import TableroPartida
+
+            sesion.partida = PartidaStockfish(args.stockfish)
+            tablero_partida = TableroPartida()
         for camara in camaras:
             camara.iniciar()
         proceso.start()
@@ -310,6 +324,14 @@ def ejecutar(args):
                 sesion.seguimiento.invalidar(sesion.mensaje)
                 sesion.procedencias = {}
                 sesion.casillas = {}
+            if sesion.partida is not None:
+                aviso = None
+                if fallo or not listo or not habilitado or not valido:
+                    sesion.partida.invalidar()
+                    aviso = sesion.mensaje
+                sesion.partida.actualizar()
+                if not tablero_partida.actualizar(sesion.partida, aviso):
+                    break
             sesion.seguimiento.comprobar_conexion(ahora)
             cv2.imshow(VENTANA, sesion.dibujar(time.monotonic()))
             tecla = cv2.waitKey(15) & 0xFF
@@ -334,6 +356,10 @@ def ejecutar(args):
         pass
     finally:
         parar.set()
+        if tablero_partida is not None:
+            tablero_partida.cerrar()
+        if sesion.partida is not None:
+            sesion.partida.cerrar()
         for camara in camaras:
             camara.cerrar()
         if proceso.pid is not None:

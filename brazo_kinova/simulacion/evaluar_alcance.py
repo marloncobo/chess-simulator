@@ -17,8 +17,9 @@ import time
 import rclpy
 from moveit_msgs.srv import ApplyPlanningScene, GetPositionIK, GetStateValidity, GetCartesianPath
 from geometry_msgs.msg import Pose
-from escena_virtual import cargar_config, centro_casilla, objetos, CONFIG
-from mover_xyz import JOINTS, LIMITES_LITE, orientacion_abajo
+from brazo_kinova.simulacion.escena_virtual import cargar_config, centro_casilla, objetos, CONFIG
+from brazo_kinova.control.mover_xyz import JOINTS, LIMITES_LITE, orientacion_abajo
+from brazo_kinova.rutas import KINOVA, PROYECTO
 
 
 class Evaluador:
@@ -134,7 +135,7 @@ def main():
     parser.add_argument('--tiempo-ik', type=float, default=.025)
     parser.add_argument('--dominio', type=int, default=87)
     parser.add_argument('--workspace', default=str(Path.home()/'kinova_revision/ros2_ws'))
-    parser.add_argument('--salida', type=Path, default=Path(__file__).resolve().parents[1]/'resultados/alcance_lite.json')
+    parser.add_argument('--salida', type=Path, default=PROYECTO/'resultados/alcance_lite.json')
     args = parser.parse_args()
     if not (0 <= args.dominio <= 200 and 2 <= args.intentos <= 32 and 0 < args.tiempo_ik < 1):
         parser.error('Revisa dominio, intentos o tiempo IK.')
@@ -158,7 +159,7 @@ def main():
     log_path = args.salida.with_suffix('.log')
     os.environ['ROS_DOMAIN_ID'], os.environ['ROS_LOCALHOST_ONLY'] = str(args.dominio), '1'
     log = log_path.open('w', encoding='utf-8')
-    proceso = subprocess.Popen(['bash', str(Path(__file__).with_name('simular_brazo_wsl.sh')),
+    proceso = subprocess.Popen(['bash', str(KINOVA/'simular_brazo_wsl.sh'),
         '--workspace', args.workspace, '--sin-gui', '--sin-rviz', '--sin-tablero'],
         stdout=log, stderr=log, start_new_session=True)
     rclpy.init()

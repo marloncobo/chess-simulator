@@ -1,7 +1,7 @@
 # Cinemática local del Kinova Gen3 Lite
 
 Código guardado como referencia. **No está conectado** al flujo de
-`brazo_kinova/` (`mover_xyz.py`, `escena_virtual.py`, `evaluar_alcance.py`)
+`brazo_kinova` ([control](../control) y [simulación](../simulacion))
 ni se usa todavía con el robot físico.
 
 ## Archivos
@@ -23,7 +23,7 @@ Cálculos del brazo, sin ROS y sin mover nada.
 Recoger y dejar: abre la pinza, va al punto A, cierra, va al punto B y abre.
 
 - `PUNTO_A`, `PUNTO_B` y `ORIENTACION` se editan dentro del archivo.
-- `python3 move_a_to_b.py --check` solo verifica si los puntos son
+- `python3 brazo_kinova/cinematica_local/move_a_to_b.py --check` solo verifica si los puntos son
   alcanzables. No necesita ROS ni el robot.
 - Sin `--check`, publica los ángulos directamente en
   `/joint_trajectory_controller/joint_trajectory` y controla la pinza con

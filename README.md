@@ -2,6 +2,10 @@
 
 Detección de piezas de ajedrez mediante cámara y representación en Pygame.
 
+## Comandos
+
+Consulta el [índice de comandos](docs/comandos/README.md) para instalar dependencias, configurar las cámaras y probar Stockfish.
+
 ## Iniciar
 
 Desde la carpeta del proyecto, usando el entorno existente:
@@ -266,9 +270,36 @@ Pygame; el detector también utiliza OpenCV, NumPy y Ultralytics ya instalados.
 
 Consulte [la guía de uso](docs/GUIA_USO.md) para calibración, ajustes HSV, seguimiento,
 entrada JSON y limitaciones del detector.
+## Brazo Kinova Gen3 Lite
+
+La [estructura del Kinova](brazo_kinova/README.md) documenta el control compartido,
+la simulación y la conexión al brazo físico. Los [comandos del Kinova](docs/comandos/kinova.md)
+incluyen RViz, el ciclo entre casillas y la evaluación de alcance.
+
 ## Calibración física
 
 La detección con una o dos cámaras admite un perfil con las dimensiones medidas
 del tablero, muestra los apoyos aceptados en metros y permite evaluar errores
 con puntos físicos independientes. Consulta [el procedimiento de calibración](docs/CALIBRACION_FISICA.md)
 para configurar las medidas, reutilizar perfiles y generar el informe de precisión.
+
+### Jugar contra Stockfish con dos cámaras
+
+Instala las dependencias de la interfaz y pasa la ruta a tu ejecutable UCI de
+Stockfish. Conserva las opciones de cámara y perfil físico que uses para calibrar.
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-ui.txt
+.\.venv\Scripts\python.exe -m herramientas.probar_dos_camaras --sources 0 1 --detectar --stockfish "C:\ruta\stockfish.exe"
+```
+
+En la ventana de cámaras, carga la calibración con **L** o calibra con **1** y
+**2**. Coloca las piezas en su posición inicial y espera a que Pygame indique
+tu turno. Juegas con blancas. Después de cada respuesta de Stockfish, reproduce
+la jugada resaltada en el tablero físico para que las cámaras habiliten tu turno.
+En una promoción, coloca la pieza indicada por la letra final de la jugada UCI
+(`q` dama, `r` torre, `b` alfil, `n` caballo).
+
+Si el motor falla, pulsa **E** en Pygame para reintentar. **Esc** cierra la sesión.
+La respuesta física se realiza a mano. Para iniciar otra partida, cierra y vuelve
+a abrir la sesión.
