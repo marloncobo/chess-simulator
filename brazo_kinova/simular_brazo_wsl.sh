@@ -47,7 +47,6 @@ exec 9>"/tmp/chess-kinova-${UID}-${ROS_DOMAIN_ID}.lock"
 flock -n 9 || { echo "Ya hay una sesión de este lanzador en el dominio $ROS_DOMAIN_ID." >&2; exit 1; }
 pids=()
 cleanup() {
-  trap - EXIT INT TERM
   for pid in "${pids[@]}"; do kill -INT -- "-$pid" 2>/dev/null || true; done
   for ((i=0; i<50; i++)); do
     alive=false
@@ -59,21 +58,27 @@ cleanup() {
   sleep 1
   for pid in "${pids[@]}"; do kill -KILL -- "-$pid" 2>/dev/null || true; done
   for pid in "${pids[@]}"; do wait "$pid" 2>/dev/null || true; done
+  pids=()
 }
-trap cleanup EXIT
+trap 'trap "" INT TERM; cleanup' EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 start() { setsid "$@" 9>&- & pids+=("$!"); }
-echo "Iniciando Kinova Gen3 Lite con pinza Gen3 Lite 2F ficticios. Workspace: $WORKSPACE"
-echo "Dominio ROS: $ROS_DOMAIN_ID. Para cerrar todo: cierra la GUI o pulsa Ctrl+C."
-# En este paquete Lite, robot.launch.py solo inicia MoveIt: bringup publica
-# el modelo y pone en marcha ros2_control y los controladores ficticios.
-start ros2 launch kortex_bringup gen3_lite.launch.py robot_ip:=127.0.0.1 \
-  use_fake_hardware:=true launch_rviz:=false
-start ros2 launch "$CONFIG" robot.launch.py robot_ip:=127.0.0.1 \
-  use_fake_hardware:=true launch_rviz:=false
-# Espera el servidor de MoveIt antes de abrir la interfaz.
-python3 - <<'PY'
+iniciar_simulacion() {
+  echo "Iniciando Kinova Gen3 Lite con pinza Gen3 Lite 2F ficticios. Workspace: $WORKSPACE"
+  echo "Dominio ROS: $ROS_DOMAIN_ID. Para cerrar todo: cierra la GUI o pulsa Ctrl+C."
+  # En este paquete Lite, robot.launch.py solo inicia MoveIt: bringup publica
+  # el modelo y pone en marcha ros2_control y los controladores ficticios.
+  start ros2 launch kortex_bringup gen3_lite.launch.py robot_ip:=127.0.0.1 \
+    use_fake_hardware:=true launch_rviz:=false
+  directorio_logs="${ROS_LOG_DIR:-${ROS_HOME:-$HOME/.ros}/log}"
+  mkdir -p -- "$directorio_logs"
+  KINOVA_MOVEIT_LOG_DIR="$(mktemp -d "$directorio_logs/kinova-moveit-${ROS_DOMAIN_ID}-XXXXXX")"
+  export KINOVA_MOVEIT_LOG_DIR
+  start env ROS_LOG_DIR="$KINOVA_MOVEIT_LOG_DIR" ros2 launch "$CONFIG" robot.launch.py robot_ip:=127.0.0.1 \
+    use_fake_hardware:=true launch_rviz:=false
+  # Espera el servidor de MoveIt antes de abrir la interfaz.
+  python3 - <<'PY'
 import rclpy
 from rclpy.action import ActionClient
 from moveit_msgs.action import MoveGroup
@@ -88,30 +93,32 @@ finally:
     node.destroy_node()
     rclpy.shutdown()
 PY
-# El controlador ficticio en WSL puede demorar la confirmación de trayectos largos.
-ros2 param set /move_group trajectory_execution.allowed_goal_duration_margin 5.0
-if $TABLERO; then
-  opciones_escena=()
-  if $GUI; then opciones_escena+=(--solo-tablero); fi
-  start python3 -m brazo_kinova.simulacion.escena_virtual "${opciones_escena[@]}"
-fi
-if $TABLERO; then
-  # No habilitar la GUI hasta confirmar que MoveIt conoce los obstáculos.
-  python3 - "$GUI" <<'PY'
+  # El controlador ficticio en WSL puede demorar la confirmación de trayectos largos.
+  ros2 param set /move_group trajectory_execution.allowed_goal_duration_margin 5.0
+  if $TABLERO; then
+    opciones_escena=()
+    if $GUI; then opciones_escena+=(--solo-tablero); fi
+    start python3 -m brazo_kinova.simulacion.escena_virtual "${opciones_escena[@]}"
+  fi
+  if $TABLERO; then
+    # No habilitar la GUI hasta confirmar que MoveIt conoce los obstáculos.
+    python3 - "$GUI" <<'PY'
 import sys
 import time
 import rclpy
 from moveit_msgs.srv import GetPlanningScene
 from moveit_msgs.msg import PlanningSceneComponents
+from brazo_kinova.simulacion.escena_virtual import CONFIG, TABLERO, cargar_config, piezas_iniciales
+
 rclpy.init()
 node = rclpy.create_node('esperar_tablero_virtual')
 client = node.create_client(GetPlanningScene, '/get_planning_scene')
 try:
     limite = time.monotonic() + 20
     listo = False
-    requeridos = {'semillero_tablero_virtual'}
+    requeridos = {TABLERO}
     if sys.argv[1] == 'false':
-        requeridos.add('semillero_pieza_virtual')
+        requeridos.update(p.objeto_id for p in piezas_iniciales(cargar_config(CONFIG)).values())
     while time.monotonic() < limite:
         if not client.wait_for_service(timeout_sec=1):
             continue
@@ -133,13 +140,28 @@ finally:
     node.destroy_node()
     rclpy.shutdown()
 PY
-  echo "Escena virtual confirmada."
-fi
-$RVIZ && start rviz2 -d "$DIR/config/brazo.rviz"
-if $GUI; then
-  opciones_gui=(--simulado)
-  if $TABLERO; then opciones_gui+=(--tablero-virtual); fi
-  start python3 -m brazo_kinova.control.mover_xyz "${opciones_gui[@]}"
-fi
-# Si termina cualquiera de los programas, cierra los restantes de esta sesión.
-wait -n "${pids[@]}"
+    echo "Escena virtual confirmada."
+  fi
+  $RVIZ && start rviz2 -d "$DIR/config/brazo.rviz"
+  if $GUI; then
+    opciones_gui=(--simulado --reinicio-gestionado)
+    if $TABLERO; then opciones_gui+=(--tablero-virtual); fi
+    start python3 -m brazo_kinova.control.mover_xyz "${opciones_gui[@]}"
+    pid_gui=$!
+  fi
+}
+
+# Solo la GUI de hardware ficticio puede solicitar otra sesión con este código.
+CODIGO_REINICIO_SIMULACION=75
+while true; do
+  pid_gui=""
+  iniciar_simulacion
+  terminado=""
+  estado=0
+  wait -n -p terminado "${pids[@]}" || estado=$?
+  if [[ -z "$pid_gui" || "${terminado:-}" != "$pid_gui" || $estado != "$CODIGO_REINICIO_SIMULACION" ]]; then
+    exit "$estado"
+  fi
+  echo "Reiniciando la simulación. Las ventanas se volverán a abrir."
+  cleanup
+done

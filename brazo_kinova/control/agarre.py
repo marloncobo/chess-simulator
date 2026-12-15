@@ -77,9 +77,12 @@ def secuencia(origen, destino, escena, base, agarre):
             casilla_a_base(casilla, base, 0.0)
         except ValueError:
             raise ValueError(f'Casilla de {nombre} {casilla!r} inválida; use a1…h8.') from None
-    if escena.get('casilla_pieza') in (origen, destino):
-        raise ValueError(f"{escena['casilla_pieza']} tiene la pieza virtual, que es un obstáculo "
-                         'en MoveIt. Usa otra casilla.')
+    ocupadas = {p['casilla'] for p in escena.get('piezas', [])}
+    ocupadas.add(escena.get('casilla_pieza'))
+    for casilla in (origen, destino):
+        if casilla in ocupadas:
+            raise ValueError(f"{casilla} tiene la pieza virtual, que es un obstáculo "
+                             "en MoveIt. Usa otra casilla.")
 
     def punto(casilla, clave):
         return casilla_a_base(casilla, base, agarre[clave])

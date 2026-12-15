@@ -62,7 +62,8 @@ Si ninguna semilla encuentra postura evitando colisiones, se hace una consulta
 adicional sin filtro exclusivamente para diagnóstico y se comprueba su validez.
 Esa postura jamás se ejecuta. Si se detectan contactos se muestran los objetos o
 eslabones afectados. MoveIt comprueba los objetos de colisión registrados. Durante el ciclo de la GUI
-simulada, el cilindro se representa mediante una marca visual.
+simulada, las piezas tienen marcas visuales y cilindros de colisión. La pieza
+activa se adjunta al efector durante el traslado.
 Una colisión de esa postura de diagnóstico no demuestra que todas las soluciones
 posibles estén en colisión.
 

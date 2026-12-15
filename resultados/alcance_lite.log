@@ -1,0 +1,250 @@
+Iniciando Kinova Gen3 Lite con pinza Gen3 Lite 2F ficticios. Workspace: /home/semillero/kinova_revision/ros2_ws
+Dominio ROS: 87. Para cerrar todo: cierra la GUI o pulsa Ctrl+C.
+[INFO] [launch]: All log files can be found below /home/semillero/.ros/log/2026-10-24-21-54-04-176214-DESKTOP-04KEKFV-762
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [launch]: All log files can be found below /home/semillero/.ros/log/2026-10-24-21-54-04-208854-DESKTOP-04KEKFV-763
+[INFO] [launch]: Default logging verbosity is set to INFO
+[DEBUG] Saved resolved YAML to: /home/semillero/kinova_revision/ros2_ws/install/kortex_description/share/kortex_description/arms/gen3_lite/6dof/config/ros2_controllers.yaml
+warning: Using load_yaml() directly is deprecated. Use xacro.load_yaml() instead.
+[INFO] [move_group-1]: process started with pid [777]
+[INFO] [static_transform_publisher-2]: process started with pid [779]
+[INFO] [ros2_control_node-1]: process started with pid [781]
+[INFO] [robot_state_publisher-2]: process started with pid [783]
+[INFO] [spawner-3]: process started with pid [785]
+[INFO] [spawner-4]: process started with pid [787]
+[INFO] [spawner-5]: process started with pid [789]
+[INFO] [spawner-6]: process started with pid [791]
+[static_transform_publisher-2] [INFO] [1792896844.688240688] [static_transform_publisher]: Spinning until stopped - publishing transform
+[static_transform_publisher-2] translation: ('0.000000', '0.000000', '0.000000')
+[static_transform_publisher-2] rotation: ('0.000000', '0.000000', '0.000000', '1.000000')
+[static_transform_publisher-2] from 'world' to 'base_link'
+[robot_state_publisher-2] [INFO] [1792896844.724823831] [robot_state_publisher]: got segment arm_link
+[robot_state_publisher-2] [INFO] [1792896844.725235153] [robot_state_publisher]: got segment base_link
+[robot_state_publisher-2] [INFO] [1792896844.725261804] [robot_state_publisher]: got segment dummy_link
+[robot_state_publisher-2] [INFO] [1792896844.725278997] [robot_state_publisher]: got segment end_effector_link
+[robot_state_publisher-2] [INFO] [1792896844.725289687] [robot_state_publisher]: got segment forearm_link
+[robot_state_publisher-2] [INFO] [1792896844.725299526] [robot_state_publisher]: got segment gripper_base_link
+[robot_state_publisher-2] [INFO] [1792896844.725309284] [robot_state_publisher]: got segment left_finger_dist_link
+[robot_state_publisher-2] [INFO] [1792896844.725319364] [robot_state_publisher]: got segment left_finger_prox_link
+[robot_state_publisher-2] [INFO] [1792896844.725328812] [robot_state_publisher]: got segment lower_wrist_link
+[robot_state_publisher-2] [INFO] [1792896844.725338209] [robot_state_publisher]: got segment right_finger_dist_link
+[robot_state_publisher-2] [INFO] [1792896844.725348038] [robot_state_publisher]: got segment right_finger_prox_link
+[robot_state_publisher-2] [INFO] [1792896844.725357616] [robot_state_publisher]: got segment shoulder_link
+[robot_state_publisher-2] [INFO] [1792896844.725367215] [robot_state_publisher]: got segment tool_frame
+[robot_state_publisher-2] [INFO] [1792896844.725376953] [robot_state_publisher]: got segment upper_wrist_link
+[robot_state_publisher-2] [INFO] [1792896844.725386772] [robot_state_publisher]: got segment world
+[ros2_control_node-1] [INFO] [1792896844.768929185] [controller_manager]: Subscribing to '~/robot_description' topic for robot description file.
+[ros2_control_node-1] [INFO] [1792896844.773723700] [controller_manager]: update rate is 1000 Hz
+[ros2_control_node-1] [INFO] [1792896844.773793984] [controller_manager]: Spawning controller_manager RT thread with scheduler priority: 50
+[ros2_control_node-1] [WARN] [1792896844.774363333] [controller_manager]: Could not enable FIFO RT scheduling policy: with error number <1>(Operation not permitted). See [https://control.ros.org/master/doc/ros2_control/controller_manager/doc/userdoc.html] for details on how to enable realtime scheduling.
+[ros2_control_node-1] [INFO] [1792896844.783388213] [controller_manager]: Received robot description file.
+[ros2_control_node-1] [INFO] [1792896844.784491089] [resource_manager]: Loading hardware 'GenericSystem' 
+[ros2_control_node-1] [INFO] [1792896844.786466069] [resource_manager]: Initialize hardware 'GenericSystem' 
+[ros2_control_node-1] [WARN] [1792896844.786524560] [mock_generic_system]: Parameter 'fake_sensor_commands' has been deprecated from usage. Use'mock_sensor_commands' instead.
+[ros2_control_node-1] [INFO] [1792896844.786598420] [resource_manager]: Successful initialization of hardware 'GenericSystem'
+[ros2_control_node-1] [INFO] [1792896844.786669977] [resource_manager]: Loading hardware 'GripperHardwareInterface' 
+[ros2_control_node-1] [INFO] [1792896844.786695174] [resource_manager]: Initialize hardware 'GripperHardwareInterface' 
+[ros2_control_node-1] [INFO] [1792896844.786750630] [resource_manager]: Successful initialization of hardware 'GripperHardwareInterface'
+[ros2_control_node-1] [INFO] [1792896844.786776900] [resource_manager]: Loading hardware 'FakeSystem' 
+[ros2_control_node-1] [INFO] [1792896844.786799162] [resource_manager]: Initialize hardware 'FakeSystem' 
+[ros2_control_node-1] [INFO] [1792896844.786849478] [resource_manager]: Successful initialization of hardware 'FakeSystem'
+[ros2_control_node-1] [INFO] [1792896844.787089053] [resource_manager]: 'configure' hardware 'FakeSystem' 
+[ros2_control_node-1] [INFO] [1792896844.787113921] [resource_manager]: Successful 'configure' of hardware 'FakeSystem'
+[move_group-1] [INFO] [1792896844.794476092] [moveit_rdf_loader.rdf_loader]: Loaded robot model in 0.0155511 seconds
+[ros2_control_node-1] [INFO] [1792896844.787135882] [resource_manager]: 'activate' hardware 'FakeSystem' 
+[move_group-1] [INFO] [1792896844.794652979] [moveit_robot_model.robot_model]: Loading robot model 'gen3_lite_gen3_lite_2f'...
+[ros2_control_node-1] [INFO] [1792896844.787145811] [resource_manager]: Successful 'activate' of hardware 'FakeSystem'
+[move_group-1] [INFO] [1792896844.794673127] [moveit_robot_model.robot_model]: No root/virtual joint specified in SRDF. Assuming fixed joint
+[ros2_control_node-1] [INFO] [1792896844.787155109] [resource_manager]: 'configure' hardware 'GripperHardwareInterface' 
+[ros2_control_node-1] [INFO] [1792896844.787164286] [resource_manager]: Successful 'configure' of hardware 'GripperHardwareInterface'
+[ros2_control_node-1] [WARN] [1792896844.787174245] [resource_manager]: (hardware 'GripperHardwareInterface'): 'right_finger_bottom_joint/position' state interface already in available list. This can happen due to multiple calls to 'configure'
+[ros2_control_node-1] [WARN] [1792896844.787184234] [resource_manager]: (hardware 'GripperHardwareInterface'): 'right_finger_bottom_joint/velocity' state interface already in available list. This can happen due to multiple calls to 'configure'
+[ros2_control_node-1] [WARN] [1792896844.787194363] [resource_manager]: (hardware 'GripperHardwareInterface'): 'right_finger_bottom_joint/position' command interface already in available list. This can happen due to multiple calls to 'configure'
+[ros2_control_node-1] [INFO] [1792896844.787204202] [resource_manager]: 'activate' hardware 'GripperHardwareInterface' 
+[ros2_control_node-1] [INFO] [1792896844.787215253] [resource_manager]: Successful 'activate' of hardware 'GripperHardwareInterface'
+[ros2_control_node-1] [INFO] [1792896844.787224471] [resource_manager]: 'configure' hardware 'GenericSystem' 
+[ros2_control_node-1] [INFO] [1792896844.787233768] [resource_manager]: Successful 'configure' of hardware 'GenericSystem'
+[ros2_control_node-1] [WARN] [1792896844.787242355] [resource_manager]: (hardware 'GenericSystem'): 'joint_1/position' state interface already in available list. This can happen due to multiple calls to 'configure'
+[ros2_control_node-1] [WARN] [1792896844.787278654] [resource_manager]: (hardware 'GenericSystem'): 'joint_1/velocity' state interface already in available list. This can happen due to multiple calls to 'configure'
+[ros2_control_node-1] [WARN] [1792896844.787287651] [resource_manager]: (hardware 'GenericSystem'): 'joint_2/position' state interface already in available list. This can happen due to multiple calls to 'configure'
+[ros2_control_node-1] [WARN] [1792896844.787295285] [resource_manager]: (hardware 'GenericSystem'): 'joint_2/velocity' state interface already in available list. This can happen due to multiple calls to 'configure'
+[ros2_control_node-1] [WARN] [1792896844.787369617] [resource_manager]: (hardware 'GenericSystem'): 'joint_3/position' state interface already in available list. This can happen due to multiple calls to 'configure'
+[ros2_control_node-1] [WARN] [1792896844.787381960] [resource_manager]: (hardware 'GenericSystem'): 'joint_3/velocity' state interface already in available list. This can happen due to multiple calls to 'configure'
+[ros2_control_node-1] [WARN] [1792896844.787390136] [resource_manager]: (hardware 'GenericSystem'): 'joint_4/position' state interface already in available list. This can happen due to multiple calls to 'configure'
+[ros2_control_node-1] [WARN] [1792896844.787397760] [resource_manager]: (hardware 'GenericSystem'): 'joint_4/velocity' state interface already in available list. This can happen due to multiple calls to 'configure'
+[ros2_control_node-1] [WARN] [1792896844.787405144] [resource_manager]: (hardware 'GenericSystem'): 'joint_5/position' state interface already in available list. This can happen due to multiple calls to 'configure'
+[ros2_control_node-1] [WARN] [1792896844.787412889] [resource_manager]: (hardware 'GenericSystem'): 'joint_5/velocity' state interface already in available list. This can happen due to multiple calls to 'configure'
+[ros2_control_node-1] [WARN] [1792896844.787423760] [resource_manager]: (hardware 'GenericSystem'): 'joint_6/position' state interface already in available list. This can happen due to multiple calls to 'configure'
+[ros2_control_node-1] [WARN] [1792896844.787431685] [resource_manager]: (hardware 'GenericSystem'): 'joint_6/velocity' state interface already in available list. This can happen due to multiple calls to 'configure'
+[ros2_control_node-1] [WARN] [1792896844.787439910] [resource_manager]: (hardware 'GenericSystem'): 'joint_1/position' command interface already in available list. This can happen due to multiple calls to 'configure'
+[ros2_control_node-1] [WARN] [1792896844.787447755] [resource_manager]: (hardware 'GenericSystem'): 'joint_2/position' command interface already in available list. This can happen due to multiple calls to 'configure'
+[ros2_control_node-1] [WARN] [1792896844.787454819] [resource_manager]: (hardware 'GenericSystem'): 'joint_3/position' command interface already in available list. This can happen due to multiple calls to 'configure'
+[ros2_control_node-1] [WARN] [1792896844.787462283] [resource_manager]: (hardware 'GenericSystem'): 'joint_4/position' command interface already in available list. This can happen due to multiple calls to 'configure'
+[ros2_control_node-1] [WARN] [1792896844.787469416] [resource_manager]: (hardware 'GenericSystem'): 'joint_5/position' command interface already in available list. This can happen due to multiple calls to 'configure'
+[ros2_control_node-1] [WARN] [1792896844.787476640] [resource_manager]: (hardware 'GenericSystem'): 'joint_6/position' command interface already in available list. This can happen due to multiple calls to 'configure'
+[ros2_control_node-1] [INFO] [1792896844.787484325] [resource_manager]: 'activate' hardware 'GenericSystem' 
+[ros2_control_node-1] [INFO] [1792896844.787496698] [resource_manager]: Successful 'activate' of hardware 'GenericSystem'
+[ros2_control_node-1] [INFO] [1792896844.810119081] [controller_manager]: Received robot description file.
+[ros2_control_node-1] [WARN] [1792896844.810189114] [controller_manager]: ResourceManager has already loaded an urdf file. Ignoring attempt to reload a robot description file.
+[move_group-1] [WARN] [1792896845.265357002] [moveit_robot_model.robot_model]: Could not identify parent group for end-effector 'end_effector'
+[ros2_control_node-1] [INFO] [1792896845.360193960] [controller_manager]: Loading controller 'joint_state_broadcaster'
+[ros2_control_node-1] [INFO] [1792896845.396646228] [controller_manager]: Loading controller 'gen3_lite_2f_gripper_controller'
+[ros2_control_node-1] [INFO] [1792896845.423252090] [controller_manager]: Loading controller 'twist_controller'
+[spawner-3] [INFO] [1792896845.435193333] [spawner_joint_state_broadcaster]: [94mLoaded [1mjoint_state_broadcaster[0m
+[ros2_control_node-1] [INFO] [1792896845.452073164] [controller_manager]: Loading controller 'joint_trajectory_controller'
+[spawner-6] [INFO] [1792896845.463289903] [spawner_gen3_lite_2f_gripper_controller]: [94mLoaded [1mgen3_lite_2f_gripper_controller[0m
+[ros2_control_node-1] [WARN] [1792896845.493971342] [joint_trajectory_controller]: [Deprecated]: "allow_nonzero_velocity_at_trajectory_end" is set to true. The default behavior will change to false.
+[ros2_control_node-1] [INFO] [1792896845.495200518] [controller_manager]: Configuring controller 'joint_state_broadcaster'
+[ros2_control_node-1] [INFO] [1792896845.495367536] [joint_state_broadcaster]: 'joints' or 'interfaces' parameter is empty. All available state interfaces will be published
+[spawner-5] [INFO] [1792896845.496752332] [spawner_twist_controller]: [94mLoaded [1mtwist_controller[0m
+[ros2_control_node-1] [INFO] [1792896845.507285112] [controller_manager]: Configuring controller 'gen3_lite_2f_gripper_controller'
+[ros2_control_node-1] [INFO] [1792896845.507413305] [gen3_lite_2f_gripper_controller]: Action status changes will be monitored at 20.000000 Hz.
+[ros2_control_node-1] [INFO] [1792896845.508336717] [controller_manager]: Configuring controller 'twist_controller'
+[ros2_control_node-1] [INFO] [1792896845.510050475] [twist_controller]: configure successful
+[spawner-3] [INFO] [1792896845.514489178] [spawner_joint_state_broadcaster]: [92mConfigured and activated [1mjoint_state_broadcaster[0m
+[spawner-6] [INFO] [1792896845.537770047] [spawner_gen3_lite_2f_gripper_controller]: [92mConfigured and activated [1mgen3_lite_2f_gripper_controller[0m
+[spawner-4] [INFO] [1792896845.541247292] [spawner_joint_trajectory_controller]: [94mLoaded [1mjoint_trajectory_controller[0m
+[ros2_control_node-1] [INFO] [1792896845.545273427] [controller_manager]: Configuring controller 'joint_trajectory_controller'
+[ros2_control_node-1] [INFO] [1792896845.545696150] [joint_trajectory_controller]: No specific joint names are used for command interfaces. Using 'joints' parameter.
+[ros2_control_node-1] [INFO] [1792896845.545820497] [joint_trajectory_controller]: Command interfaces are [position] and state interfaces are [position velocity].
+[ros2_control_node-1] [INFO] [1792896845.545884488] [joint_trajectory_controller]: Using 'splines' interpolation method.
+[ros2_control_node-1] [INFO] [1792896845.548349971] [joint_trajectory_controller]: Controller state will be published at 100.00 Hz.
+[ros2_control_node-1] [INFO] [1792896845.554569345] [joint_trajectory_controller]: Action status changes will be monitored at 20.00 Hz.
+[spawner-4] [INFO] [1792896845.575949426] [spawner_joint_trajectory_controller]: [92mConfigured and activated [1mjoint_trajectory_controller[0m
+[INFO] [spawner-5]: process has finished cleanly [pid 789]
+[INFO] [spawner-3]: process has finished cleanly [pid 785]
+[INFO] [spawner-6]: process has finished cleanly [pid 791]
+[INFO] [spawner-4]: process has finished cleanly [pid 787]
+[move_group-1] [INFO] [1792896846.227883369] [moveit_ros.planning_scene_monitor.planning_scene_monitor]: Publishing maintained planning scene on 'monitored_planning_scene'
+[move_group-1] [INFO] [1792896846.228222715] [moveit.ros_planning_interface.moveit_cpp]: Listening to 'joint_states' for joint states
+[move_group-1] [INFO] [1792896846.229630100] [moveit_ros.current_state_monitor]: Listening to joint states on topic 'joint_states'
+[move_group-1] [INFO] [1792896846.230831583] [moveit_ros.planning_scene_monitor.planning_scene_monitor]: Listening to '/attached_collision_object' for attached collision objects
+[move_group-1] [INFO] [1792896846.230886548] [moveit_ros.planning_scene_monitor.planning_scene_monitor]: Starting planning scene monitor
+[move_group-1] [INFO] [1792896846.232140470] [moveit_ros.planning_scene_monitor.planning_scene_monitor]: Listening to '/planning_scene'
+[move_group-1] [INFO] [1792896846.232190735] [moveit_ros.planning_scene_monitor.planning_scene_monitor]: Starting world geometry update monitor for collision objects, attached objects, octomap updates.
+[move_group-1] [INFO] [1792896846.233233315] [moveit_ros.planning_scene_monitor.planning_scene_monitor]: Listening to 'collision_object'
+[move_group-1] [INFO] [1792896846.234202097] [moveit_ros.planning_scene_monitor.planning_scene_monitor]: Listening to 'planning_scene_world' for planning scene world geometry
+[move_group-1] [WARN] [1792896846.235550230] [moveit.ros.occupancy_map_monitor.middleware_handle]: Resolution not specified for Octomap. Assuming resolution = 0.1 instead
+[move_group-1] [ERROR] [1792896846.235601477] [moveit.ros.occupancy_map_monitor.middleware_handle]: No 3D sensor plugin(s) defined for octomap updates
+[move_group-1] [INFO] [1792896845.324788368] [moveit.ros_planning_interface.moveit_cpp]: Loading planning pipeline 'ompl'
+[move_group-1] [INFO] [1792896845.345236766] [moveit.ros_planning.planning_pipeline]: Using planning interface 'OMPL'
+[move_group-1] [INFO] [1792896845.352911844] [moveit_ros.add_time_optimal_parameterization]: Param 'ompl.path_tolerance' was not set. Using default value: 0.100000
+[move_group-1] [INFO] [1792896845.352985206] [moveit_ros.add_time_optimal_parameterization]: Param 'ompl.resample_dt' was not set. Using default value: 0.100000
+[move_group-1] [INFO] [1792896845.352992880] [moveit_ros.add_time_optimal_parameterization]: Param 'ompl.min_angle_change' was not set. Using default value: 0.001000
+[move_group-1] [INFO] [1792896845.353016672] [moveit_ros.fix_workspace_bounds]: Param 'ompl.default_workspace_bounds' was not set. Using default value: 10.000000
+[move_group-1] [INFO] [1792896845.353035677] [moveit_ros.fix_start_state_bounds]: Param 'ompl.start_state_max_bounds_error' was set to 0.100000
+[move_group-1] [INFO] [1792896845.353042906] [moveit_ros.fix_start_state_bounds]: Param 'ompl.start_state_max_dt' was not set. Using default value: 0.500000
+[move_group-1] [INFO] [1792896845.353054226] [moveit_ros.fix_start_state_collision]: Param 'ompl.start_state_max_dt' was not set. Using default value: 0.500000
+[move_group-1] [INFO] [1792896845.353060663] [moveit_ros.fix_start_state_collision]: Param 'ompl.jiggle_fraction' was not set. Using default value: 0.020000
+[move_group-1] [INFO] [1792896845.353067805] [moveit_ros.fix_start_state_collision]: Param 'ompl.max_sampling_attempts' was not set. Using default value: 100
+[move_group-1] [INFO] [1792896845.353078659] [moveit.ros_planning.planning_pipeline]: Using planning request adapter 'Add Time Optimal Parameterization'
+[move_group-1] [INFO] [1792896845.353084758] [moveit.ros_planning.planning_pipeline]: Using planning request adapter 'Resolve constraint frames to robot links'
+[move_group-1] [INFO] [1792896845.353089209] [moveit.ros_planning.planning_pipeline]: Using planning request adapter 'Fix Workspace Bounds'
+[move_group-1] [INFO] [1792896845.353094049] [moveit.ros_planning.planning_pipeline]: Using planning request adapter 'Fix Start State Bounds'
+[move_group-1] [INFO] [1792896845.353098293] [moveit.ros_planning.planning_pipeline]: Using planning request adapter 'Fix Start State In Collision'
+[move_group-1] [INFO] [1792896845.353102494] [moveit.ros_planning.planning_pipeline]: Using planning request adapter 'Fix Start State Path Constraints'
+[move_group-1] [INFO] [1792896845.357280931] [moveit.ros_planning_interface.moveit_cpp]: Loading planning pipeline 'pilz_industrial_motion_planner'
+[move_group-1] [INFO] [1792896845.364061242] [moveit.pilz_industrial_motion_planner.joint_limits_aggregator]: Reading limits from namespace robot_description_planning
+[move_group-1] [INFO] [1792896845.385426204] [moveit.pilz_industrial_motion_planner]: Available plugins: pilz_industrial_motion_planner/PlanningContextLoaderCIRC pilz_industrial_motion_planner/PlanningContextLoaderLIN pilz_industrial_motion_planner/PlanningContextLoaderPTP 
+[move_group-1] [INFO] [1792896845.385496472] [moveit.pilz_industrial_motion_planner]: About to load: pilz_industrial_motion_planner/PlanningContextLoaderCIRC
+[move_group-1] [INFO] [1792896845.389627210] [moveit.pilz_industrial_motion_planner]: Registered Algorithm [CIRC]
+[move_group-1] [INFO] [1792896845.389712414] [moveit.pilz_industrial_motion_planner]: About to load: pilz_industrial_motion_planner/PlanningContextLoaderLIN
+[move_group-1] [INFO] [1792896845.391780898] [moveit.pilz_industrial_motion_planner]: Registered Algorithm [LIN]
+[move_group-1] [INFO] [1792896845.391862183] [moveit.pilz_industrial_motion_planner]: About to load: pilz_industrial_motion_planner/PlanningContextLoaderPTP
+[move_group-1] [INFO] [1792896845.393379177] [moveit.pilz_industrial_motion_planner]: Registered Algorithm [PTP]
+[move_group-1] [INFO] [1792896845.393435911] [moveit.ros_planning.planning_pipeline]: Using planning interface 'Pilz Industrial Motion Planner'
+[move_group-1] [WARN] [1792896845.400137161] [moveit_ros.trajectory_execution_manager]: Parameter '~moveit_controller_manager' is not specified but only one matching plugin was found: 'moveit_simple_controller_manager/MoveItSimpleControllerManager'. Using that one.
+[move_group-1] [INFO] [1792896845.473814856] [moveit.plugins.moveit_simple_controller_manager]: Added FollowJointTrajectory controller for joint_trajectory_controller
+[move_group-1] [INFO] [1792896845.473928475] [moveit.plugins.moveit_simple_controller_manager]: Max effort set to 0.0
+[move_group-1] [INFO] [1792896845.477867888] [moveit.plugins.moveit_simple_controller_manager]: Added GripperCommand controller for gen3_lite_2f_gripper_controller
+[move_group-1] [INFO] [1792896845.478132019] [moveit.plugins.moveit_simple_controller_manager]: Returned 2 controllers in list
+[move_group-1] [INFO] [1792896845.478225602] [moveit.plugins.moveit_simple_controller_manager]: Returned 2 controllers in list
+[move_group-1] [INFO] [1792896845.478902629] [moveit_ros.trajectory_execution_manager]: Trajectory execution is managing controllers
+[move_group-1] [INFO] [1792896845.478923371] [move_group.move_group]: MoveGroup debug mode is ON
+[move_group-1] [INFO] [1792896845.511062130] [move_group.move_group]: 
+[move_group-1] 
+[move_group-1] ********************************************************
+[move_group-1] * MoveGroup using: 
+[move_group-1] *     - ApplyPlanningSceneService
+[move_group-1] *     - ClearOctomapService
+[move_group-1] *     - CartesianPathService
+[move_group-1] *     - ExecuteTrajectoryAction
+[move_group-1] *     - GetPlanningSceneService
+[move_group-1] *     - KinematicsService
+[move_group-1] *     - MoveAction
+[move_group-1] *     - MotionPlanService
+[move_group-1] *     - QueryPlannersService
+[move_group-1] *     - StateValidationService
+[move_group-1] ********************************************************
+[move_group-1] 
+[move_group-1] [INFO] [1792896845.511159534] [moveit_move_group_capabilities_base.move_group_context]: MoveGroup context using planning plugin ompl_interface/OMPLPlanner
+[move_group-1] [INFO] [1792896845.511173405] [moveit_move_group_capabilities_base.move_group_context]: MoveGroup context initialization complete
+[move_group-1] [96mLoading 'move_group/ApplyPlanningSceneService'...
+[move_group-1] [0m[96mLoading 'move_group/ClearOctomapService'...
+[move_group-1] [0m[96mLoading 'move_group/MoveGroupCartesianPathService'...
+[move_group-1] [0m[96mLoading 'move_group/MoveGroupExecuteTrajectoryAction'...
+[move_group-1] [0m[96mLoading 'move_group/MoveGroupGetPlanningSceneService'...
+[move_group-1] [0m[96mLoading 'move_group/MoveGroupKinematicsService'...
+[move_group-1] [0m[96mLoading 'move_group/MoveGroupMoveAction'...
+[move_group-1] [0m[96mLoading 'move_group/MoveGroupPlanService'...
+[move_group-1] [0m[96mLoading 'move_group/MoveGroupQueryPlannersService'...
+[move_group-1] [0m[96mLoading 'move_group/MoveGroupStateValidationService'...
+[move_group-1] [0m[92m
+[move_group-1] You can start planning now!
+[move_group-1] 
+[robot_state_publisher-2] [INFO] [1792896851.783098328] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[static_transform_publisher-2] [INFO] [1792896851.783155401] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[ros2_control_node-1] [INFO] [1792896851.783108352] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[ros2_control_node-1] [INFO] [1792896851.783247596] [controller_manager]: Shutdown request received....
+[move_group-1] [INFO] [1792896851.783171942] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[ros2_control_node-1] [INFO] [1792896851.783341936] [controller_manager]: Shutting down all controllers in the controller manager.
+[ros2_control_node-1] [INFO] [1792896851.783386230] [controller_manager]: Deactivating controller 'joint_state_broadcaster'
+[ros2_control_node-1] [INFO] [1792896851.783447637] [controller_manager]: Shutting down controller 'joint_state_broadcaster'
+[ros2_control_node-1] [INFO] [1792896851.783558838] [controller_manager]: Deactivating controller 'gen3_lite_2f_gripper_controller'
+[ros2_control_node-1] [INFO] [1792896851.783781381] [controller_manager]: Shutting down controller 'gen3_lite_2f_gripper_controller'
+[ros2_control_node-1] [INFO] [1792896851.783853999] [controller_manager]: Shutting down controller 'twist_controller'
+[ros2_control_node-1] [INFO] [1792896851.783894366] [controller_manager]: Deactivating controller 'joint_trajectory_controller'
+[ros2_control_node-1] [INFO] [1792896851.783970521] [controller_manager]: Shutting down controller 'joint_trajectory_controller'
+[ros2_control_node-1] [INFO] [1792896851.784020826] [resource_manager]: 'deactivate' hardware 'FakeSystem' 
+[ros2_control_node-1] [INFO] [1792896851.784055062] [resource_manager]: Successful 'deactivate' of hardware 'FakeSystem'
+[ros2_control_node-1] [INFO] [1792896851.784066884] [resource_manager]: 'shutdown' hardware 'FakeSystem' 
+[ros2_control_node-1] [INFO] [1792896851.784075851] [resource_manager]: Successful 'shutdown' of hardware 'FakeSystem'
+[ros2_control_node-1] [INFO] [1792896851.784084277] [resource_manager]: 'deactivate' hardware 'GripperHardwareInterface' 
+[ros2_control_node-1] [INFO] [1792896851.784095889] [resource_manager]: Successful 'deactivate' of hardware 'GripperHardwareInterface'
+[ros2_control_node-1] [INFO] [1792896851.784110908] [resource_manager]: 'shutdown' hardware 'GripperHardwareInterface' 
+[ros2_control_node-1] [INFO] [1792896851.784120055] [resource_manager]: Successful 'shutdown' of hardware 'GripperHardwareInterface'
+[ros2_control_node-1] [INFO] [1792896851.784130495] [resource_manager]: 'deactivate' hardware 'GenericSystem' 
+[ros2_control_node-1] [INFO] [1792896851.784141696] [resource_manager]: Successful 'deactivate' of hardware 'GenericSystem'
+[ros2_control_node-1] [INFO] [1792896851.784149501] [resource_manager]: 'shutdown' hardware 'GenericSystem' 
+[ros2_control_node-1] [INFO] [1792896851.784157957] [resource_manager]: Successful 'shutdown' of hardware 'GenericSystem'
+[ros2_control_node-1] [INFO] [1792896851.784165702] [controller_manager]: Shutting down the controller manager.
+[move_group-1] [INFO] [1792896851.809136985] [moveit.ros_planning_interface.moveit_cpp]: Deleting MoveItCpp
+[move_group-1] [INFO] [1792896851.810323131] [moveit_ros.planning_scene_monitor.planning_scene_monitor]: Stopped publishing maintained planning scene.
+[move_group-1] [INFO] [1792896851.811305538] [moveit_ros.planning_scene_monitor.planning_scene_monitor]: Stopping world geometry monitor
+[move_group-1] [INFO] [1792896851.811753048] [moveit_ros.planning_scene_monitor.planning_scene_monitor]: Stopping planning scene monitor
+[move_group-1] Warning: class_loader.ClassLoader: SEVERE WARNING!!! Attempting to unload library while objects created by this loader exist in the heap! You should delete your objects before attempting to unload the library or destroying the ClassLoader. The library will NOT be unloaded.
+[move_group-1]          at line 127 in ./src/class_loader.cpp
+[move_group-1] Stack trace (most recent call last):
+[move_group-1] #16   Object "", at 0xffffffffffffffff, in 
+[move_group-1] #15   Object "/opt/ros/humble/lib/moveit_ros_move_group/move_group", at 0x5bbc240b7704, in 
+[move_group-1] #14   Object "/usr/lib/x86_64-linux-gnu/libc.so.6", at 0x7f8c02c29e3f, in __libc_start_main
+[move_group-1] #13   Object "/usr/lib/x86_64-linux-gnu/libc.so.6", at 0x7f8c02c29d8f, in 
+[move_group-1] #12   Object "/opt/ros/humble/lib/moveit_ros_move_group/move_group", at 0x5bbc240b663b, in 
+[move_group-1] #11   Object "/opt/ros/humble/lib/moveit_ros_move_group/move_group", at 0x5bbc240b86e9, in 
+[move_group-1] #10   Object "/opt/ros/humble/lib/libmoveit_cpp.so.2.5.10", at 0x7f8c03788836, in moveit_cpp::MoveItCpp::~MoveItCpp()
+[move_group-1] #9    Object "/opt/ros/humble/lib/libmoveit_cpp.so.2.5.10", at 0x7f8c03786b99, in 
+[move_group-1] #8    Object "/opt/ros/humble/lib/libmoveit_trajectory_execution_manager.so.2.5.10", at 0x7f8c02ad13a5, in trajectory_execution_manager::TrajectoryExecutionManager::~TrajectoryExecutionManager()
+[move_group-1] #7    Object "/opt/ros/humble/lib/libmoveit_trajectory_execution_manager.so.2.5.10", at 0x7f8c02ae42c9, in 
+[move_group-1] #6    Object "/opt/ros/humble/lib/librclcpp.so", at 0x7f8c033e995c, in rclcpp::Node::~Node()
+[move_group-1] #5    Object "/opt/ros/humble/lib/librclcpp.so", at 0x7f8c033e98fe, in rclcpp::Node::~Node()
+[move_group-1] #4    Object "/opt/ros/humble/lib/librclcpp.so", at 0x7f8c033c3e19, in 
+[move_group-1] #3    Object "/opt/ros/humble/lib/librclcpp.so", at 0x7f8c033f2ef9, in 
+[move_group-1] #2    Object "/opt/ros/humble/lib/librclcpp.so", at 0x7f8c033f2e40, in rclcpp::node_interfaces::NodeBase::~NodeBase()
+[move_group-1] #1    Object "/opt/ros/humble/lib/librclcpp.so", at 0x7f8c033c3e19, in 
+[move_group-1] #0    Object "/opt/ros/humble/lib/librclcpp.so", at 0x7f8c033c8d51, in rclcpp::CallbackGroup::~CallbackGroup()
+[move_group-1] Segmentation fault (Address not mapped to object [0x7f8bd2daf798])
+[INFO] [static_transform_publisher-2]: process has finished cleanly [pid 779]
+[INFO] [robot_state_publisher-2]: process has finished cleanly [pid 783]
+[INFO] [ros2_control_node-1]: process has finished cleanly [pid 781]
+[ERROR] [move_group-1]: process has died [pid 777, exit code -11, cmd '/opt/ros/humble/lib/moveit_ros_move_group/move_group --ros-args --params-file /tmp/launch_params_x2gpmobk'].
+[move_group-1] [0m

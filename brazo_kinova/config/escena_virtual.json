@@ -4,6 +4,13 @@
   "nota_superficie": "Cota provisional de simulación respecto a base_link. Ajustada para dejar paso a la geometría de la pinza a Y = 0.13. Medir la superficie real antes de usarla como referencia física.",
   "grosor_tablero_m": 0.02,
   "casilla_pieza": "d4",
+  "tipo_pieza": "Rey",
+  "color_pieza": "Blanca",
+  "piezas_editables": [
+    {"casilla": "e4", "tipo": "Rey", "color": "Blanca"},
+    {"casilla": "b5", "tipo": "Torre", "color": "Negra"},
+    {"casilla": "f6", "tipo": "Peón", "color": "Blanca"}
+  ],
   "altura_pieza_m": 0.06,
   "diametro_pieza_m": 0.03
 }

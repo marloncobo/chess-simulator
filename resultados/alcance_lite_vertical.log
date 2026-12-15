@@ -1,0 +1,597 @@
+Iniciando Kinova Gen3 Lite con pinza Gen3 Lite 2F ficticios. Workspace: /home/semillero/kinova_revision/ros2_ws
+Dominio ROS: 87. Para cerrar todo: cierra la GUI o pulsa Ctrl+C.
+[INFO] [launch]: All log files can be found below /home/semillero/.ros/log/2026-10-24-21-57-00-508115-DESKTOP-04KEKFV-1526
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [launch]: All log files can be found below /home/semillero/.ros/log/2026-10-24-21-57-00-511332-DESKTOP-04KEKFV-1527
+[INFO] [launch]: Default logging verbosity is set to INFO
+[DEBUG] Saved resolved YAML to: /home/semillero/kinova_revision/ros2_ws/install/kortex_description/share/kortex_description/arms/gen3_lite/6dof/config/ros2_controllers.yaml
+warning: Using load_yaml() directly is deprecated. Use xacro.load_yaml() instead.
+[INFO] [move_group-1]: process started with pid [1541]
+[INFO] [static_transform_publisher-2]: process started with pid [1543]
+[static_transform_publisher-2] [INFO] [1792897020.907222551] [static_transform_publisher]: Spinning until stopped - publishing transform
+[static_transform_publisher-2] translation: ('0.000000', '0.000000', '0.000000')
+[static_transform_publisher-2] rotation: ('0.000000', '0.000000', '0.000000', '1.000000')
+[static_transform_publisher-2] from 'world' to 'base_link'
+[INFO] [ros2_control_node-1]: process started with pid [1556]
+[INFO] [robot_state_publisher-2]: process started with pid [1558]
+[INFO] [spawner-3]: process started with pid [1560]
+[INFO] [spawner-4]: process started with pid [1562]
+[INFO] [spawner-5]: process started with pid [1564]
+[INFO] [spawner-6]: process started with pid [1566]
+[move_group-1] [INFO] [1792897021.001142451] [moveit_rdf_loader.rdf_loader]: Loaded robot model in 0.0131197 seconds
+[move_group-1] [INFO] [1792897021.001295171] [moveit_robot_model.robot_model]: Loading robot model 'gen3_lite_gen3_lite_2f'...
+[move_group-1] [INFO] [1792897021.001558833] [moveit_robot_model.robot_model]: No root/virtual joint specified in SRDF. Assuming fixed joint
+[robot_state_publisher-2] [INFO] [1792897021.015833392] [robot_state_publisher]: got segment arm_link
+[robot_state_publisher-2] [INFO] [1792897021.016093205] [robot_state_publisher]: got segment base_link
+[robot_state_publisher-2] [INFO] [1792897021.016126208] [robot_state_publisher]: got segment dummy_link
+[robot_state_publisher-2] [INFO] [1792897021.016141177] [robot_state_publisher]: got segment end_effector_link
+[robot_state_publisher-2] [INFO] [1792897021.016182926] [robot_state_publisher]: got segment forearm_link
+[robot_state_publisher-2] [INFO] [1792897021.016196021] [robot_state_publisher]: got segment gripper_base_link
+[robot_state_publisher-2] [INFO] [1792897021.016208455] [robot_state_publisher]: got segment left_finger_dist_link
+[robot_state_publisher-2] [INFO] [1792897021.016221950] [robot_state_publisher]: got segment left_finger_prox_link
+[robot_state_publisher-2] [INFO] [1792897021.016234664] [robot_state_publisher]: got segment lower_wrist_link
+[robot_state_publisher-2] [INFO] [1792897021.016247489] [robot_state_publisher]: got segment right_finger_dist_link
+[robot_state_publisher-2] [INFO] [1792897021.016259532] [robot_state_publisher]: got segment right_finger_prox_link
+[robot_state_publisher-2] [INFO] [1792897021.016272005] [robot_state_publisher]: got segment shoulder_link
+[robot_state_publisher-2] [INFO] [1792897021.016283798] [robot_state_publisher]: got segment tool_frame
+[robot_state_publisher-2] [INFO] [1792897021.016295710] [robot_state_publisher]: got segment upper_wrist_link
+[robot_state_publisher-2] [INFO] [1792897021.016308204] [robot_state_publisher]: got segment world
+[ros2_control_node-1] [INFO] [1792897021.051367004] [controller_manager]: Subscribing to '~/robot_description' topic for robot description file.
+[ros2_control_node-1] [INFO] [1792897021.054179446] [controller_manager]: update rate is 1000 Hz
+[ros2_control_node-1] [INFO] [1792897021.054278364] [controller_manager]: Spawning controller_manager RT thread with scheduler priority: 50
+[ros2_control_node-1] [WARN] [1792897021.054610862] [controller_manager]: Could not enable FIFO RT scheduling policy: with error number <1>(Operation not permitted). See [https://control.ros.org/master/doc/ros2_control/controller_manager/doc/userdoc.html] for details on how to enable realtime scheduling.
+[ros2_control_node-1] [INFO] [1792897021.065122764] [controller_manager]: Received robot description file.
+[ros2_control_node-1] [INFO] [1792897021.066141150] [resource_manager]: Loading hardware 'GenericSystem' 
+[ros2_control_node-1] [INFO] [1792897021.067886268] [resource_manager]: Initialize hardware 'GenericSystem' 
+[ros2_control_node-1] [WARN] [1792897021.067947344] [mock_generic_system]: Parameter 'fake_sensor_commands' has been deprecated from usage. Use'mock_sensor_commands' instead.
+[ros2_control_node-1] [INFO] [1792897021.068032095] [resource_manager]: Successful initialization of hardware 'GenericSystem'
+[ros2_control_node-1] [INFO] [1792897021.068095155] [resource_manager]: Loading hardware 'GripperHardwareInterface' 
+[ros2_control_node-1] [INFO] [1792897021.068121605] [resource_manager]: Initialize hardware 'GripperHardwareInterface' 
+[ros2_control_node-1] [INFO] [1792897021.068163385] [resource_manager]: Successful initialization of hardware 'GripperHardwareInterface'
+[ros2_control_node-1] [INFO] [1792897021.068288282] [resource_manager]: 'configure' hardware 'GripperHardwareInterface' 
+[ros2_control_node-1] [INFO] [1792897021.068308300] [resource_manager]: Successful 'configure' of hardware 'GripperHardwareInterface'
+[ros2_control_node-1] [INFO] [1792897021.068321155] [resource_manager]: 'activate' hardware 'GripperHardwareInterface' 
+[ros2_control_node-1] [INFO] [1792897021.068331454] [resource_manager]: Successful 'activate' of hardware 'GripperHardwareInterface'
+[ros2_control_node-1] [INFO] [1792897021.068340722] [resource_manager]: 'configure' hardware 'GenericSystem' 
+[ros2_control_node-1] [INFO] [1792897021.068350450] [resource_manager]: Successful 'configure' of hardware 'GenericSystem'
+[ros2_control_node-1] [INFO] [1792897021.068364257] [resource_manager]: 'activate' hardware 'GenericSystem' 
+[ros2_control_node-1] [INFO] [1792897021.068373554] [resource_manager]: Successful 'activate' of hardware 'GenericSystem'
+[move_group-1] [WARN] [1792897021.498028682] [moveit_robot_model.robot_model]: Could not identify parent group for end-effector 'end_effector'
+[ros2_control_node-1] [INFO] [1792897021.645406295] [controller_manager]: Loading controller 'twist_controller'
+[ros2_control_node-1] [INFO] [1792897021.677290550] [controller_manager]: Loading controller 'joint_state_broadcaster'
+[ros2_control_node-1] [INFO] [1792897021.706394310] [controller_manager]: Loading controller 'gen3_lite_2f_gripper_controller'
+[spawner-5] [INFO] [1792897021.714830207] [spawner_twist_controller]: [94mLoaded [1mtwist_controller[0m
+[ros2_control_node-1] [INFO] [1792897021.734458781] [controller_manager]: Loading controller 'joint_trajectory_controller'
+[spawner-3] [INFO] [1792897021.748188010] [spawner_joint_state_broadcaster]: [94mLoaded [1mjoint_state_broadcaster[0m
+[ros2_control_node-1] [WARN] [1792897021.780142803] [joint_trajectory_controller]: [Deprecated]: "allow_nonzero_velocity_at_trajectory_end" is set to true. The default behavior will change to false.
+[ros2_control_node-1] [INFO] [1792897021.781229399] [controller_manager]: Configuring controller 'twist_controller'
+[spawner-6] [INFO] [1792897021.781903947] [spawner_gen3_lite_2f_gripper_controller]: [94mLoaded [1mgen3_lite_2f_gripper_controller[0m
+[ros2_control_node-1] [INFO] [1792897021.784547472] [twist_controller]: configure successful
+[ros2_control_node-1] [INFO] [1792897021.785289093] [controller_manager]: Configuring controller 'joint_state_broadcaster'
+[ros2_control_node-1] [INFO] [1792897021.785390295] [joint_state_broadcaster]: 'joints' or 'interfaces' parameter is empty. All available state interfaces will be published
+[ros2_control_node-1] [INFO] [1792897021.797698554] [controller_manager]: Configuring controller 'gen3_lite_2f_gripper_controller'
+[ros2_control_node-1] [INFO] [1792897021.797846566] [gen3_lite_2f_gripper_controller]: Action status changes will be monitored at 20.000000 Hz.
+[spawner-3] [INFO] [1792897021.805208455] [spawner_joint_state_broadcaster]: [92mConfigured and activated [1mjoint_state_broadcaster[0m
+[spawner-6] [INFO] [1792897021.819124127] [spawner_gen3_lite_2f_gripper_controller]: [92mConfigured and activated [1mgen3_lite_2f_gripper_controller[0m
+[spawner-4] [INFO] [1792897021.832300496] [spawner_joint_trajectory_controller]: [94mLoaded [1mjoint_trajectory_controller[0m
+[ros2_control_node-1] [INFO] [1792897021.835622491] [controller_manager]: Configuring controller 'joint_trajectory_controller'
+[ros2_control_node-1] [INFO] [1792897021.836019485] [joint_trajectory_controller]: No specific joint names are used for command interfaces. Using 'joints' parameter.
+[ros2_control_node-1] [INFO] [1792897021.836102072] [joint_trajectory_controller]: Command interfaces are [position] and state interfaces are [position velocity].
+[ros2_control_node-1] [INFO] [1792897021.836173789] [joint_trajectory_controller]: Using 'splines' interpolation method.
+[ros2_control_node-1] [INFO] [1792897021.838982719] [joint_trajectory_controller]: Controller state will be published at 100.00 Hz.
+[ros2_control_node-1] [INFO] [1792897021.846361762] [joint_trajectory_controller]: Action status changes will be monitored at 20.00 Hz.
+[spawner-4] [INFO] [1792897021.870628315] [spawner_joint_trajectory_controller]: [92mConfigured and activated [1mjoint_trajectory_controller[0m
+[INFO] [spawner-5]: process has finished cleanly [pid 1564]
+[INFO] [spawner-3]: process has finished cleanly [pid 1560]
+[INFO] [spawner-6]: process has finished cleanly [pid 1566]
+[INFO] [spawner-4]: process has finished cleanly [pid 1562]
+[move_group-1] [INFO] [1792897022.574977546] [moveit_ros.planning_scene_monitor.planning_scene_monitor]: Publishing maintained planning scene on 'monitored_planning_scene'
+[move_group-1] [INFO] [1792897022.575363339] [moveit.ros_planning_interface.moveit_cpp]: Listening to 'joint_states' for joint states
+[move_group-1] [INFO] [1792897022.576921441] [moveit_ros.current_state_monitor]: Listening to joint states on topic 'joint_states'
+[move_group-1] [INFO] [1792897022.577586926] [moveit_ros.planning_scene_monitor.planning_scene_monitor]: Listening to '/attached_collision_object' for attached collision objects
+[move_group-1] [INFO] [1792897022.577616392] [moveit_ros.planning_scene_monitor.planning_scene_monitor]: Starting planning scene monitor
+[move_group-1] [INFO] [1792897022.578283691] [moveit_ros.planning_scene_monitor.planning_scene_monitor]: Listening to '/planning_scene'
+[move_group-1] [INFO] [1792897022.578303308] [moveit_ros.planning_scene_monitor.planning_scene_monitor]: Starting world geometry update monitor for collision objects, attached objects, octomap updates.
+[move_group-1] [INFO] [1792897022.579001546] [moveit_ros.planning_scene_monitor.planning_scene_monitor]: Listening to 'collision_object'
+[move_group-1] [INFO] [1792897022.579674435] [moveit_ros.planning_scene_monitor.planning_scene_monitor]: Listening to 'planning_scene_world' for planning scene world geometry
+[move_group-1] [WARN] [1792897022.581108341] [moveit.ros.occupancy_map_monitor.middleware_handle]: Resolution not specified for Octomap. Assuming resolution = 0.1 instead
+[move_group-1] [ERROR] [1792897022.581168105] [moveit.ros.occupancy_map_monitor.middleware_handle]: No 3D sensor plugin(s) defined for octomap updates
+[move_group-1] [INFO] [1792897023.415951401] [moveit.ros_planning_interface.moveit_cpp]: Loading planning pipeline 'ompl'
+[move_group-1] [INFO] [1792897023.439436029] [moveit.ros_planning.planning_pipeline]: Using planning interface 'OMPL'
+[move_group-1] [INFO] [1792897023.448650975] [moveit_ros.add_time_optimal_parameterization]: Param 'ompl.path_tolerance' was not set. Using default value: 0.100000
+[move_group-1] [INFO] [1792897023.448740442] [moveit_ros.add_time_optimal_parameterization]: Param 'ompl.resample_dt' was not set. Using default value: 0.100000
+[move_group-1] [INFO] [1792897023.448751197] [moveit_ros.add_time_optimal_parameterization]: Param 'ompl.min_angle_change' was not set. Using default value: 0.001000
+[move_group-1] [INFO] [1792897023.448800457] [moveit_ros.fix_workspace_bounds]: Param 'ompl.default_workspace_bounds' was not set. Using default value: 10.000000
+[move_group-1] [INFO] [1792897023.448836910] [moveit_ros.fix_start_state_bounds]: Param 'ompl.start_state_max_bounds_error' was set to 0.100000
+[move_group-1] [INFO] [1792897023.448850406] [moveit_ros.fix_start_state_bounds]: Param 'ompl.start_state_max_dt' was not set. Using default value: 0.500000
+[move_group-1] [INFO] [1792897023.448870300] [moveit_ros.fix_start_state_collision]: Param 'ompl.start_state_max_dt' was not set. Using default value: 0.500000
+[move_group-1] [INFO] [1792897023.448881066] [moveit_ros.fix_start_state_collision]: Param 'ompl.jiggle_fraction' was not set. Using default value: 0.020000
+[move_group-1] [INFO] [1792897023.448892470] [moveit_ros.fix_start_state_collision]: Param 'ompl.max_sampling_attempts' was not set. Using default value: 100
+[move_group-1] [INFO] [1792897023.448918070] [moveit.ros_planning.planning_pipeline]: Using planning request adapter 'Add Time Optimal Parameterization'
+[move_group-1] [INFO] [1792897023.448928060] [moveit.ros_planning.planning_pipeline]: Using planning request adapter 'Resolve constraint frames to robot links'
+[move_group-1] [INFO] [1792897023.448933357] [moveit.ros_planning.planning_pipeline]: Using planning request adapter 'Fix Workspace Bounds'
+[move_group-1] [INFO] [1792897023.448941254] [moveit.ros_planning.planning_pipeline]: Using planning request adapter 'Fix Start State Bounds'
+[move_group-1] [INFO] [1792897023.448948461] [moveit.ros_planning.planning_pipeline]: Using planning request adapter 'Fix Start State In Collision'
+[move_group-1] [INFO] [1792897023.448956228] [moveit.ros_planning.planning_pipeline]: Using planning request adapter 'Fix Start State Path Constraints'
+[move_group-1] [INFO] [1792897023.453728487] [moveit.ros_planning_interface.moveit_cpp]: Loading planning pipeline 'pilz_industrial_motion_planner'
+[move_group-1] [INFO] [1792897023.460857319] [moveit.pilz_industrial_motion_planner.joint_limits_aggregator]: Reading limits from namespace robot_description_planning
+[move_group-1] [INFO] [1792897023.483085946] [moveit.pilz_industrial_motion_planner]: Available plugins: pilz_industrial_motion_planner/PlanningContextLoaderCIRC pilz_industrial_motion_planner/PlanningContextLoaderLIN pilz_industrial_motion_planner/PlanningContextLoaderPTP 
+[move_group-1] [INFO] [1792897023.483157763] [moveit.pilz_industrial_motion_planner]: About to load: pilz_industrial_motion_planner/PlanningContextLoaderCIRC
+[move_group-1] [INFO] [1792897023.485570868] [moveit.pilz_industrial_motion_planner]: Registered Algorithm [CIRC]
+[move_group-1] [INFO] [1792897023.485654045] [moveit.pilz_industrial_motion_planner]: About to load: pilz_industrial_motion_planner/PlanningContextLoaderLIN
+[move_group-1] [INFO] [1792897023.487261689] [moveit.pilz_industrial_motion_planner]: Registered Algorithm [LIN]
+[move_group-1] [INFO] [1792897023.487308542] [moveit.pilz_industrial_motion_planner]: About to load: pilz_industrial_motion_planner/PlanningContextLoaderPTP
+[move_group-1] [INFO] [1792897023.488781332] [moveit.pilz_industrial_motion_planner]: Registered Algorithm [PTP]
+[move_group-1] [INFO] [1792897023.488847626] [moveit.ros_planning.planning_pipeline]: Using planning interface 'Pilz Industrial Motion Planner'
+[move_group-1] [WARN] [1792897023.495954332] [moveit_ros.trajectory_execution_manager]: Parameter '~moveit_controller_manager' is not specified but only one matching plugin was found: 'moveit_simple_controller_manager/MoveItSimpleControllerManager'. Using that one.
+[move_group-1] [INFO] [1792897023.577154603] [moveit.plugins.moveit_simple_controller_manager]: Added FollowJointTrajectory controller for joint_trajectory_controller
+[move_group-1] [INFO] [1792897023.577279229] [moveit.plugins.moveit_simple_controller_manager]: Max effort set to 0.0
+[move_group-1] [INFO] [1792897023.582430705] [moveit.plugins.moveit_simple_controller_manager]: Added GripperCommand controller for gen3_lite_2f_gripper_controller
+[move_group-1] [INFO] [1792897023.582696668] [moveit.plugins.moveit_simple_controller_manager]: Returned 2 controllers in list
+[move_group-1] [INFO] [1792897023.582785789] [moveit.plugins.moveit_simple_controller_manager]: Returned 2 controllers in list
+[move_group-1] [INFO] [1792897023.583550515] [moveit_ros.trajectory_execution_manager]: Trajectory execution is managing controllers
+[move_group-1] [INFO] [1792897023.583572976] [move_group.move_group]: MoveGroup debug mode is ON
+[move_group-1] [INFO] [1792897023.622529621] [move_group.move_group]: 
+[move_group-1] 
+[move_group-1] ********************************************************
+[move_group-1] * MoveGroup using: 
+[move_group-1] *     - ApplyPlanningSceneService
+[move_group-1] *     - ClearOctomapService
+[move_group-1] *     - CartesianPathService
+[move_group-1] *     - ExecuteTrajectoryAction
+[move_group-1] *     - GetPlanningSceneService
+[move_group-1] *     - KinematicsService
+[move_group-1] *     - MoveAction
+[move_group-1] *     - MotionPlanService
+[move_group-1] *     - QueryPlannersService
+[move_group-1] *     - StateValidationService
+[move_group-1] ********************************************************
+[move_group-1] 
+[move_group-1] [INFO] [1792897023.622609832] [moveit_move_group_capabilities_base.move_group_context]: MoveGroup context using planning plugin ompl_interface/OMPLPlanner
+[move_group-1] [INFO] [1792897023.622624385] [moveit_move_group_capabilities_base.move_group_context]: MoveGroup context initialization complete
+[move_group-1] [96mLoading 'move_group/ApplyPlanningSceneService'...
+[move_group-1] [0m[96mLoading 'move_group/ClearOctomapService'...
+[move_group-1] [0m[96mLoading 'move_group/MoveGroupCartesianPathService'...
+[move_group-1] [0m[96mLoading 'move_group/MoveGroupExecuteTrajectoryAction'...
+[move_group-1] [0m[96mLoading 'move_group/MoveGroupGetPlanningSceneService'...
+[move_group-1] [0m[96mLoading 'move_group/MoveGroupKinematicsService'...
+[move_group-1] [0m[96mLoading 'move_group/MoveGroupMoveAction'...
+[move_group-1] [0m[96mLoading 'move_group/MoveGroupPlanService'...
+[move_group-1] [0m[96mLoading 'move_group/MoveGroupQueryPlannersService'...
+[move_group-1] [0m[96mLoading 'move_group/MoveGroupStateValidationService'...
+[move_group-1] [0m[92m
+[move_group-1] You can start planning now!
+[move_group-1] 
+[move_group-1] [INFO] [1792897023.788652894] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897023.788939258] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [WARN] [1792897023.790514008] [moveit_trajectory_processing.time_optimal_trajectory_generation]: Joint acceleration limits are not defined. Using the default 1 rad/s^2. You can define acceleration limits in the URDF or joint_limits.yaml.
+[move_group-1] [INFO] [1792897023.791766901] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 16 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897023.793937528] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897023.794082835] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897023.795916675] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 17 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897023.802010699] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897023.802185695] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897023.804416319] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 16 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897023.806537666] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897023.806684279] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897023.809083574] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 16 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897023.815091313] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897023.815290550] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897023.818153320] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 16 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897023.820332720] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897023.820603203] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897023.823938347] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 16 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897023.841525859] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897023.841726876] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897023.844435856] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 16 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897023.846779916] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897023.847018973] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897023.850098678] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 16 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897023.858933388] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897023.859111308] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897023.861861580] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 16 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897023.863603052] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897023.863724398] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897023.866323298] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 16 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897023.873592992] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897023.873697175] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897023.876626109] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 16 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897023.879146827] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897023.879302436] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897023.881664198] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 16 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897023.889411966] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897023.889582463] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897023.892158201] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 17 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897023.894090915] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897023.894263064] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897023.896457810] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 16 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897023.904164902] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897023.904281750] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897023.906233592] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 17 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897023.907927332] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897023.908046660] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897023.909877394] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 17 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897023.918778475] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897023.919055506] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897023.920658621] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 16 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897023.922569155] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897023.922698064] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897023.925009144] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 17 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897023.932482996] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897023.932637516] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897023.934471594] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 16 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897023.936687916] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897023.936854390] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897023.939542319] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 17 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897023.947949188] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897023.948205657] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897023.951355502] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 16 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897023.953738956] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897023.953877434] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897023.956225043] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 16 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897023.989019854] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897023.989145817] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897023.991208617] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 16 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897023.992919689] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897023.993066635] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897023.995139511] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 16 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.000967170] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.001104903] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.003371619] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 16 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.005925893] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.006229454] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.008918615] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 16 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.017565552] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.017737894] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.019902006] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 16 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.021798365] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.021942572] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.024478545] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 16 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.031653194] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.031813000] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.033874807] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 17 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.035885280] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.036074010] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.038008591] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 17 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.045820408] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.045980020] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.047829625] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 17 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.050958063] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.051101407] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.052709083] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 17 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.060175956] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.060381558] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.062015245] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 16 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.063544253] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.063651434] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.065096715] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 17 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.071721822] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.071870193] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.073345205] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 16 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.076607060] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.076816104] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.079100052] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 17 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.087214396] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.087328806] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.089298567] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 16 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.090808524] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.090958729] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.092960467] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 17 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.101617646] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.101745703] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.103469808] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 16 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.105921383] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.106139457] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.108540177] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 17 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.118258707] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.118417737] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.120224013] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 16 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.122263855] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.122394188] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.123960847] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 17 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.131114029] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.131326795] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.132996849] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 16 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.134857411] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.134982587] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.136456078] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 17 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.143649694] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.143830786] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.145428267] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 17 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.147453254] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.147612305] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.150260136] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 17 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.157711066] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.157880625] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.159486758] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 17 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.161224714] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.161398739] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.163108957] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 17 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.170855696] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.170980063] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.172577756] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 16 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.174609522] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.174757850] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.177155452] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 17 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.183985570] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.184116161] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.185790195] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 16 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.188382762] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.188581579] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.190070541] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 17 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.196764063] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.197024524] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.198784680] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 16 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.200774155] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.200974654] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.202853503] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 17 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.210017077] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.210142825] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.211495520] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 16 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.212925018] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.213024539] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.214452283] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 17 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.220210117] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.220332218] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.221698647] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 16 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.223572750] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.223678939] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.225135245] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 17 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.231132453] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.231292400] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.233042998] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 16 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.234967568] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.235199439] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.237195568] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 17 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.243957761] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.244090522] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.245602560] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 17 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.246910247] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.247008700] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.248600096] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 17 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.255453463] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.255600884] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.257358819] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 17 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.259132282] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.259249184] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.260572309] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 17 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.267627797] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.267756523] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.269446211] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 17 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.271861491] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.272154149] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.273874314] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 17 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.280153512] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.280320665] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.281588705] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 16 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.283385599] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.283559333] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.284960057] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 17 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.291795168] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.291959797] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.293241549] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 16 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.294726068] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.294824554] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.296910084] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 17 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.304911212] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.305137085] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.306524810] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 16 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.308183293] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.308346595] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.309860521] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 17 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.316124007] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.316230034] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.317582061] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 16 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.319740654] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.319886932] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.321566047] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 17 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.327894067] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.328093272] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.329809651] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 16 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.332027797] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.332171626] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.333718413] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 17 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.339909449] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.340007816] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.341421616] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 17 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.342767135] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.342882775] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.344331745] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 17 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.350917918] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.351015477] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.352244517] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 17 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.353629103] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.353740621] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.355087044] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 17 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.361678551] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.361782603] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.363049187] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 17 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.364734027] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.364909886] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.366480483] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 17 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.372658852] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.372761988] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.374047160] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 16 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.375305692] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.375385395] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.376602893] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 17 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.382253341] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.382364643] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.383759088] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 16 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.385099884] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.385203549] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.386554032] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 17 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.391761614] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.391857262] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.393048199] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 16 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.394510497] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.394601151] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.395923725] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 17 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.402840124] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.402948405] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.404255373] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 16 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.405442495] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.405522512] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.406894594] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 17 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.411595188] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.411673328] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.413041245] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 16 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.414464367] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.414715010] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.416349872] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 17 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.422244400] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.422343393] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.423737030] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 17 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.425163743] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.425261744] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.426577608] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 17 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.432847383] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.433016683] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.434313517] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 17 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.436048824] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.436165747] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.437355799] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 17 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.442696127] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.442784936] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.443960391] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 17 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.445055421] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.445136397] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.446334433] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 17 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.451436300] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.451546933] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.452902347] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 16 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.454545445] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.454633240] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.456012129] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 17 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.462884309] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.463018731] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.464392096] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 16 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.465889419] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.466005058] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.467247540] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 17 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.473195717] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.473393487] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.474529102] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 16 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.475844201] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.475940022] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.477191298] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 17 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.482074837] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.482157367] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.483259095] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 16 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.484453558] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.484532852] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.485702805] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 17 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.491615334] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.491715535] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.493014099] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 17 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.494594135] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.494733077] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.496019393] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 17 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.500838138] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.500915824] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.502206541] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 17 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.503491097] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.503580910] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.504966132] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 17 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.511227686] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.511322742] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.512524618] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 17 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.514041927] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.514120314] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.515260686] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 17 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.634035146] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.634266446] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [WARN] [1792897024.643011465] [moveit_robot_state.cartesian_interpolator]: The computed trajectory is too short to detect jumps in joint-space Need at least 10 steps, only got 3. Try a lower max_step.
+[move_group-1] [INFO] [1792897024.643229118] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 3 points (followed 12.500000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.649405035] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.649533782] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.650910406] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 17 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.652892132] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.652990208] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.654208039] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 17 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.659110820] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.659201161] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.660439609] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 17 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.661647077] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.661739953] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.662886129] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 17 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.667919485] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.668050131] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.669215855] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 17 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.670481693] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.670567611] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.671716732] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 17 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.676827565] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.676938479] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.678218785] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 17 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.679493755] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.679584582] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.680802672] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 17 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.687204511] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.687342925] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.688517026] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 17 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.689885662] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.689978139] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.691127045] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 17 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.695652493] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.695730028] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.696959425] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 17 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.698570585] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.698665673] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [INFO] [1792897024.699777348] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 17 points (followed 100.000000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.818525782] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Received request to compute Cartesian path
+[move_group-1] [INFO] [1792897024.818654713] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Attempting to follow 1 waypoints for link 'end_effector_link' using a step of 0.002000 m and jump threshold 5.000000 (in global reference frame)
+[move_group-1] [WARN] [1792897024.826857838] [moveit_robot_state.cartesian_interpolator]: The computed trajectory is too short to detect jumps in joint-space Need at least 10 steps, only got 3. Try a lower max_step.
+[move_group-1] [INFO] [1792897024.827169187] [moveit_move_group_default_capabilities.cartersian_path_service_capability]: Computed Cartesian path with 3 points (followed 12.500000% of requested trajectory)
+[move_group-1] [INFO] [1792897024.849452110] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[robot_state_publisher-2] [INFO] [1792897024.849364652] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[static_transform_publisher-2] [INFO] [1792897024.849488695] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[ros2_control_node-1] [INFO] [1792897024.849377977] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[ros2_control_node-1] [INFO] [1792897024.849517695] [controller_manager]: Shutdown request received....
+[ros2_control_node-1] [INFO] [1792897024.849610021] [controller_manager]: Shutting down all controllers in the controller manager.
+[ros2_control_node-1] [INFO] [1792897024.849670543] [controller_manager]: Shutting down controller 'twist_controller'
+[ros2_control_node-1] [INFO] [1792897024.849733126] [controller_manager]: Deactivating controller 'joint_state_broadcaster'
+[ros2_control_node-1] [INFO] [1792897024.849791631] [controller_manager]: Shutting down controller 'joint_state_broadcaster'
+[ros2_control_node-1] [INFO] [1792897024.849824287] [controller_manager]: Deactivating controller 'gen3_lite_2f_gripper_controller'
+[ros2_control_node-1] [INFO] [1792897024.850081294] [controller_manager]: Shutting down controller 'gen3_lite_2f_gripper_controller'
+[ros2_control_node-1] [INFO] [1792897024.850134502] [controller_manager]: Deactivating controller 'joint_trajectory_controller'
+[ros2_control_node-1] [INFO] [1792897024.850191776] [controller_manager]: Shutting down controller 'joint_trajectory_controller'
+[ros2_control_node-1] [INFO] [1792897024.850255794] [resource_manager]: 'deactivate' hardware 'GripperHardwareInterface' 
+[ros2_control_node-1] [INFO] [1792897024.850282182] [resource_manager]: Successful 'deactivate' of hardware 'GripperHardwareInterface'
+[ros2_control_node-1] [INFO] [1792897024.850301072] [resource_manager]: 'shutdown' hardware 'GripperHardwareInterface' 
+[ros2_control_node-1] [INFO] [1792897024.850313630] [resource_manager]: Successful 'shutdown' of hardware 'GripperHardwareInterface'
+[ros2_control_node-1] [INFO] [1792897024.850325033] [resource_manager]: 'deactivate' hardware 'GenericSystem' 
+[ros2_control_node-1] [INFO] [1792897024.850335767] [resource_manager]: Successful 'deactivate' of hardware 'GenericSystem'
+[ros2_control_node-1] [INFO] [1792897024.850348454] [resource_manager]: 'shutdown' hardware 'GenericSystem' 
+[ros2_control_node-1] [INFO] [1792897024.850360375] [resource_manager]: Successful 'shutdown' of hardware 'GenericSystem'
+[ros2_control_node-1] [INFO] [1792897024.850370937] [controller_manager]: Shutting down the controller manager.
+[move_group-1] [INFO] [1792897024.870179845] [moveit.ros_planning_interface.moveit_cpp]: Deleting MoveItCpp
+[move_group-1] [INFO] [1792897024.871015385] [moveit_ros.planning_scene_monitor.planning_scene_monitor]: Stopped publishing maintained planning scene.
+[move_group-1] [INFO] [1792897024.871784446] [moveit_ros.planning_scene_monitor.planning_scene_monitor]: Stopping world geometry monitor
+[move_group-1] [INFO] [1792897024.872173427] [moveit_ros.planning_scene_monitor.planning_scene_monitor]: Stopping planning scene monitor
+[move_group-1] Warning: class_loader.ClassLoader: SEVERE WARNING!!! Attempting to unload library while objects created by this loader exist in the heap! You should delete your objects before attempting to unload the library or destroying the ClassLoader. The library will NOT be unloaded.
+[move_group-1]          at line 127 in ./src/class_loader.cpp
+[move_group-1] Stack trace (most recent call last):
+[move_group-1] #16   Object "", at 0xffffffffffffffff, in 
+[move_group-1] #15   Object "/opt/ros/humble/lib/moveit_ros_move_group/move_group", at 0x5a2b9dcfc704, in 
+[move_group-1] #14   Object "/usr/lib/x86_64-linux-gnu/libc.so.6", at 0x7e0b25829e3f, in __libc_start_main
+[move_group-1] #13   Object "/usr/lib/x86_64-linux-gnu/libc.so.6", at 0x7e0b25829d8f, in 
+[move_group-1] #12   Object "/opt/ros/humble/lib/moveit_ros_move_group/move_group", at 0x5a2b9dcfb63b, in 
+[move_group-1] #11   Object "/opt/ros/humble/lib/moveit_ros_move_group/move_group", at 0x5a2b9dcfd6e9, in 
+[move_group-1] #10   Object "/opt/ros/humble/lib/libmoveit_cpp.so.2.5.10", at 0x7e0b26507836, in moveit_cpp::MoveItCpp::~MoveItCpp()
+[move_group-1] #9    Object "/opt/ros/humble/lib/libmoveit_cpp.so.2.5.10", at 0x7e0b26505b99, in 
+[move_group-1] #8    Object "/opt/ros/humble/lib/libmoveit_trajectory_execution_manager.so.2.5.10", at 0x7e0b25a783a5, in trajectory_execution_manager::TrajectoryExecutionManager::~TrajectoryExecutionManager()
+[move_group-1] #7    Object "/opt/ros/humble/lib/libmoveit_trajectory_execution_manager.so.2.5.10", at 0x7e0b25a8b2c9, in 
+[move_group-1] #6    Object "/opt/ros/humble/lib/librclcpp.so", at 0x7e0b2616895c, in rclcpp::Node::~Node()
+[move_group-1] #5    Object "/opt/ros/humble/lib/librclcpp.so", at 0x7e0b261688fe, in rclcpp::Node::~Node()
+[move_group-1] #4    Object "/opt/ros/humble/lib/librclcpp.so", at 0x7e0b26142e19, in 
+[move_group-1] #3    Object "/opt/ros/humble/lib/librclcpp.so", at 0x7e0b26171ef9, in 
+[move_group-1] #2    Object "/opt/ros/humble/lib/librclcpp.so", at 0x7e0b26171e40, in rclcpp::node_interfaces::NodeBase::~NodeBase()
+[move_group-1] #1    Object "/opt/ros/humble/lib/librclcpp.so", at 0x7e0b26142e19, in 
+[move_group-1] #0    Object "/opt/ros/humble/lib/librclcpp.so", at 0x7e0b26147d51, in rclcpp::CallbackGroup::~CallbackGroup()
+[move_group-1] Segmentation fault (Address not mapped to object [0x7e0b05b2f798])
+[INFO] [static_transform_publisher-2]: process has finished cleanly [pid 1543]
+[INFO] [robot_state_publisher-2]: process has finished cleanly [pid 1558]
+[INFO] [ros2_control_node-1]: process has finished cleanly [pid 1556]
+[ERROR] [move_group-1]: process has died [pid 1541, exit code -11, cmd '/opt/ros/humble/lib/moveit_ros_move_group/move_group --ros-args --params-file /tmp/launch_params_gasgxp63'].
+[move_group-1] [0m

@@ -1,22 +1,33 @@
 #!/usr/bin/env python3
 """Tablero y pieza provisional: geometría de colisión en MoveIt y marcas en RViz.
 
-La pieza es un cilindro, no una simulación física de un caballo ni un agarre.
+Las mallas son visuales. Cuando hay una colisión de pieza, se aproxima con un cilindro.
 No envía órdenes al brazo ni a la pinza. Requiere move_group iniciado.
 Leer la configuración y calcular casillas no necesita ROS.
 """
 import argparse
 import json
 import math
+from dataclasses import dataclass
 from pathlib import Path
 
-from brazo_kinova.control.conversion import cargar_base, casilla_a_gui
+from brazo_kinova.control.conversion import cargar_base, casilla_a_gui, indices
 from brazo_kinova.rutas import CONFIG as DIRECTORIO_CONFIG
 
 FRAME = 'base_link'
 TABLERO = 'semillero_tablero_virtual'
 PIEZA = 'semillero_pieza_virtual'
 CONFIG = DIRECTORIO_CONFIG / 'escena_virtual.json'
+MODELOS = Path(__file__).with_name('modelos')
+PIEZAS = {
+    'Rey': ('rey', 1.00),
+    'Dama': ('dama', 0.94),
+    'Torre': ('torre', 0.78),
+    'Alfil': ('alfil', 0.89),
+    'Caballo': ('caballo', 0.84),
+    'Peón': ('peon', 0.72),
+}
+COLORES = {'Blanca': (0.96, 0.91, 0.79), 'Negra': (0.22, 0.25, 0.32)}
 
 # Las casillas salen de conversion.py y base_tablero.json (la referencia medida):
 # la fila 8 es la más próxima a la base y las filas 8→1 avanzan en +X de
@@ -46,10 +57,52 @@ def cargar_config(ruta, base=None):
             raise ValueError(f'{clave} debe ser mayor que cero.')
     if config['diametro_pieza_m'] >= min(config['ancho_tablero_m'], config['alto_tablero_m'])/8:
         raise ValueError('La pieza debe ser más estrecha que una casilla.')
-    casilla = config['casilla_pieza']
-    if not isinstance(casilla, str) or len(casilla) != 2 or casilla[0] not in 'abcdefgh' or casilla[1] not in '12345678':
-        raise ValueError('casilla_pieza debe estar entre a1 y h8, en minúsculas.')
+    config.setdefault('tipo_pieza', 'Rey')
+    config.setdefault('color_pieza', 'Blanca')
+    piezas_iniciales(config)
+    if 'piezas_editables' in config:
+        piezas_iniciales(config, editable=True)
     return config
+
+
+@dataclass(frozen=True)
+class Pieza:
+    id: int
+    tipo: str
+    color: str
+
+    @property
+    def objeto_id(self):
+        return PIEZA if self.id == 100 else f'{PIEZA}_{self.id}'
+
+
+def piezas_iniciales(config, *, editable=False):
+    """Devuelve piezas por casilla, incluida la configuración antigua de una sola pieza."""
+    if editable and 'piezas_editables' in config:
+        datos = config['piezas_editables']
+    elif 'piezas' in config:
+        datos = config['piezas']
+    elif 'piezas_editables' in config and 'casilla_pieza' not in config:
+        datos = config['piezas_editables']
+    else:
+        datos = [{'casilla': config.get('casilla_pieza'), 'tipo': config['tipo_pieza'],
+                  'color': config['color_pieza']}]
+    if not isinstance(datos, list):
+        raise ValueError('piezas debe ser una lista.')
+    piezas = {}
+    for id_pieza, pieza in enumerate(datos, start=100):
+        if not isinstance(pieza, dict):
+            raise ValueError('Cada pieza debe tener casilla, tipo y color.')
+        casilla, tipo, color = (pieza.get(clave) for clave in ('casilla', 'tipo', 'color'))
+        indices(casilla)
+        if casilla in piezas:
+            raise ValueError(f'Hay dos piezas en {casilla}.')
+        if not isinstance(tipo, str) or tipo not in PIEZAS:
+            raise ValueError(f'Tipo de pieza inválido en {casilla}: {tipo!r}.')
+        if not isinstance(color, str) or color not in COLORES:
+            raise ValueError(f'Color de pieza inválido en {casilla}: {color!r}.')
+        piezas[casilla] = Pieza(id_pieza, tipo, color)
+    return piezas
 
 
 def pasos(config):
@@ -88,16 +141,27 @@ def objetos(config, incluir_pieza=True):
     if not incluir_pieza:
         return [tablero]
 
-    pieza = CollisionObject()
-    pieza.id, pieza.header.frame_id = PIEZA, FRAME
+    return [tablero, *(objeto_pieza(config, pieza, casilla=casilla)
+                       for casilla, pieza in piezas_iniciales(config).items())]
+
+
+def objeto_pieza(config, pieza, *, casilla=None, efector=None, altura_agarre=None):
+    from moveit_msgs.msg import CollisionObject
+    from shape_msgs.msg import SolidPrimitive
+
+    marca = marca_pieza(config, casilla=casilla, altura_agarre=altura_agarre,
+                        efector=efector, tipo=pieza.tipo, color=pieza.color, id_pieza=pieza.id)
+    objeto = CollisionObject()
+    objeto.id, objeto.header.frame_id = pieza.objeto_id, marca.header.frame_id
     cilindro = SolidPrimitive()
     cilindro.type = SolidPrimitive.CYLINDER
-    cilindro.dimensions = [float(config['altura_pieza_m']), config['diametro_pieza_m']/2]
-    x, y = centro_casilla(config, config['casilla_pieza'])
-    pieza.primitives = [cilindro]
-    pieza.primitive_poses = [pose(x, y, config['superficie_z_m']+config['altura_pieza_m']/2)]
-    pieza.operation = CollisionObject.ADD
-    return [tablero, pieza]
+    # Dos milímetros de holgura por extremo al agarrar o apoyar la pieza.
+    altura = marca.scale.z - min(.004, marca.scale.z/10) if efector else marca.scale.z
+    cilindro.dimensions = [altura, marca.scale.x/2]
+    objeto.primitives = [cilindro]
+    objeto.primitive_poses = [marca.pose]
+    objeto.operation = CollisionObject.ADD
+    return objeto
 
 
 def marcas(config, incluir_pieza=True):
@@ -124,7 +188,9 @@ def marcas(config, incluir_pieza=True):
             agregar(Marker.CUBE, pose(x, y, z-config['grosor_tablero_m']/2),
                     (paso_x, paso_y, float(config['grosor_tablero_m'])), color)
     if incluir_pieza:
-        resultado.markers.append(marca_pieza(config, casilla=config['casilla_pieza']))
+        for casilla, pieza in piezas_iniciales(config).items():
+            resultado.markers.append(marca_pieza(config, casilla=casilla, tipo=pieza.tipo,
+                                                 color=pieza.color, id_pieza=pieza.id))
     for casilla in ('a1', 'h1', 'a8', 'h8'):
         x, y = centro_casilla(config, casilla)
         m = agregar(Marker.TEXT_VIEW_FACING, pose(x, y, z+0.006),
@@ -133,13 +199,15 @@ def marcas(config, incluir_pieza=True):
     return resultado
 
 
-def marca_pieza(config, *, casilla=None, altura_agarre=None, efector=None):
+def marca_pieza(config, *, casilla=None, altura_agarre=None, efector=None, tipo=None, color=None, id_pieza=100):
     from visualization_msgs.msg import Marker
 
     m = Marker()
-    m.ns, m.id = 'semillero_pieza', 100
-    m.type, m.action = Marker.CYLINDER, Marker.ADD
-    altura = float(config['altura_pieza_m'])
+    m.ns, m.id = 'semillero_pieza', id_pieza
+    m.type, m.action = Marker.MESH_RESOURCE, Marker.ADD
+    archivo, escala_altura = PIEZAS[tipo or config['tipo_pieza']]
+    m.mesh_resource = (MODELOS / f"{archivo}.stl").resolve().as_uri()
+    altura = float(config['altura_pieza_m']) * escala_altura
     superficie = config['superficie_z_m']
     if efector is None:
         x, y = centro_casilla(config, casilla)
@@ -150,9 +218,11 @@ def marca_pieza(config, *, casilla=None, altura_agarre=None, efector=None):
         m.frame_locked = True
         # Con la pinza hacia abajo, el eje Z del efector apunta al tablero.
         m.pose = pose(0, 0, altura_agarre - superficie - altura/2)
+        # Compensa la orientación invertida del efector para mantener la pieza vertical.
+        m.pose.orientation.x, m.pose.orientation.w = 1.0, 0.0
     m.scale.x = m.scale.y = float(config['diametro_pieza_m'])
     m.scale.z = altura
-    m.color.r = m.color.g = m.color.b = 0.95
+    m.color.r, m.color.g, m.color.b = COLORES[color or config['color_pieza']]
     m.color.a = 1.0
     return m
 
@@ -191,11 +261,7 @@ def crear_nodo(config, incluir_pieza=True):
             if not incluir_pieza:
                 self.get_logger().info('Tablero añadido a MoveIt. La GUI publica la pieza del ciclo.')
                 return
-            x, y = centro_casilla(self.config, self.config['casilla_pieza'])
-            self.get_logger().info(
-                f"Tablero y pieza añadidos a MoveIt. Pieza en {self.config['casilla_pieza']}: "
-                f"x={x:.4f}, y={y:.4f}, base z={self.config['superficie_z_m']:.3f} m. "
-                'Geometría provisional; aún no hay agarre ni física de contacto.')
+            self.get_logger().info(f'Tablero y {len(piezas_iniciales(self.config))} piezas fijas añadidos a MoveIt.')
 
     return EscenaVirtual(config)
 
@@ -209,8 +275,9 @@ def main():
     config = cargar_config(args.config)
     import rclpy
     from rclpy.executors import ExternalShutdownException
+    from rclpy.signals import SignalHandlerOptions
 
-    rclpy.init()
+    rclpy.init(signal_handler_options=SignalHandlerOptions.NO)
     node = crear_nodo(config, incluir_pieza=not args.solo_tablero)
     try:
         node.iniciar()

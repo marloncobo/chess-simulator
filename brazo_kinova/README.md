@@ -9,7 +9,7 @@ El grupo de planificación es `arm` y el montaje de la pinza es
 | Ubicación | Contenido |
 |---|---|
 | [control](control) | GUI XYZ, conversión de casillas, agarre y ciclo cámara → brazo |
-| [simulacion](simulacion) | Tablero de RViz, escena de MoveIt y evaluación de alcance |
+| [simulacion](simulacion) | Tablero y modelos 3D para RViz, escena de MoveIt y evaluación de alcance |
 | [real](real) | Lanzador del controlador Kortex, MoveIt, RViz y la GUI del brazo físico |
 | [config](config) | Referencia medida del tablero, alturas y pinza, geometría virtual y vista de RViz |
 | [ejemplos](ejemplos) | JSON de detección para probar el flujo de planificación |

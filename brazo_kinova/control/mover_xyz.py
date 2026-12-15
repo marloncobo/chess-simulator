@@ -19,8 +19,11 @@ Uso:
 import argparse
 from collections import deque
 import math
+import os
+from pathlib import Path
 import copy
 import queue
+import re
 import signal
 import threading
 import time
@@ -36,13 +39,11 @@ from moveit_msgs.srv import GetCartesianPath, GetPositionIK, GetStateValidity
 from moveit_msgs.msg import Constraints, JointConstraint, OrientationConstraint
 from sensor_msgs.msg import JointState
 from tf2_ros import Buffer, TransformListener, TransformException
+from rcl_interfaces.msg import Log
 from rclpy.action import ActionClient
 from rclpy.executors import SingleThreadedExecutor
 from rclpy.node import Node
 from rclpy.signals import SignalHandlerOptions
-
-from rclpy.qos import DurabilityPolicy, QoSProfile
-from visualization_msgs.msg import MarkerArray
 
 GRUPO = "arm"                # grupo de planificación de gen3_lite.srdf
 EEF = "end_effector_link"    # link que se lleva a la coordenada
@@ -60,6 +61,8 @@ PINZA = "/gen3_lite_2f_gripper_controller/gripper_cmd"
 # Medidos en el robot real; los mismos que agarre.json y cinematica_local/move_a_to_b.py.
 PINZA_ABIERTA, PINZA_CERRADA = 0.55, 0.90
 LIMITE_PINZA_SIMULADA = 0.96
+CODIGO_REINICIO_SIMULACION = 75
+INCLINACIONES_SIMULADAS = (15, 30, 45)
 FUERZA_ABRIR, FUERZA_CERRAR = 50.0, 40.0
 
 
@@ -110,7 +113,7 @@ def rutas_intermedias(origen, destino):
     ]
 
 
-def orientacion_abajo(tolerancia=TOL_ORIENTACION):
+def orientacion_abajo(tolerancia=TOL_ORIENTACION, *, permitir_giro=False):
     """El +Z del montaje de la pinza Gen3 Lite 2F apunta a los dedos; Rx(pi) lo baja."""
     restriccion = OrientationConstraint()
     restriccion.header.frame_id = BASE
@@ -119,10 +122,20 @@ def orientacion_abajo(tolerancia=TOL_ORIENTACION):
     restriccion.orientation.w = 0.0
     restriccion.absolute_x_axis_tolerance = tolerancia
     restriccion.absolute_y_axis_tolerance = tolerancia
-    restriccion.absolute_z_axis_tolerance = tolerancia
+    restriccion.absolute_z_axis_tolerance = math.pi if permitir_giro else tolerancia
     restriccion.parameterization = OrientationConstraint.ROTATION_VECTOR
     restriccion.weight = 1.0
     return restriccion
+
+
+def orientaciones_inclinadas(x, y):
+    # Inclina el eje de la pinza hacia el destino, en el plano radial.
+    azimut = math.atan2(y, x) / 2
+    cos_a, sin_a = math.cos(azimut), math.sin(azimut)
+    for grados in INCLINACIONES_SIMULADAS:
+        mitad = math.radians(grados) / 2
+        cos_i, sin_i = math.cos(mitad), math.sin(mitad)
+        yield cos_a*cos_i, sin_a*cos_i, cos_a*sin_i, -sin_a*sin_i
 
 
 def recorrido_articular(trayectoria, inicial):
@@ -146,14 +159,90 @@ MENSAJES = {
     -1: "MoveIt no encontró trayectoria hasta ese punto.",
     -4: "El controlador falló al ejecutar el movimiento.",
     -10: "La posición actual del brazo está en colisión; muévelo antes.",
-    -12: "El punto de destino está en colisión.",
-    -2: "MoveIt descartó el plan por incumplir restricciones. No se ejecutó.",
+    -12: "La postura de destino está en colisión.",
+    -13: "La postura de destino incumple las restricciones de la trayectoria.",
+    -14: "La postura calculada incumple las restricciones del objetivo.",
+    -21: "MoveIt no pudo transformar las coordenadas entre los marcos de referencia.",
+    -22: "MoveIt no pudo comprobar las colisiones.",
+    -23: "MoveIt no dispone de un estado reciente de las articulaciones.",
+    -25: "MoveIt perdió la comunicación con un componente.",
+    -2: "MoveIt encontró una trayectoria y la descartó al validarla.",
+    -3: "La escena cambió y la trayectoria dejó de ser válida.",
     -6: "La planificación agotó el tiempo disponible.",
     -7: "Movimiento cancelado.",
     -11: "La postura inicial no cumple la orientación. Prepara primero la pinza.",
     -31: "No se encontró una postura válida del Gen3 Lite con la pinza hacia abajo. Prueba un punto más cercano; el alcance depende también de la orientación y las colisiones.",
     99999: "MoveIt no pudo resolver la solicitud. Este fallo general no confirma que el punto esté fuera de alcance.",
 }
+
+
+NOMBRES_MOVEIT = {
+    -1: "PLANNING_FAILED", -2: "INVALID_MOTION_PLAN", -3: "MOTION_PLAN_INVALIDATED_BY_ENVIRONMENT_CHANGE",
+    -4: "CONTROL_FAILED", -6: "TIMED_OUT", -7: "PREEMPTED", -10: "START_STATE_IN_COLLISION",
+    -11: "START_STATE_VIOLATES_PATH_CONSTRAINTS", -12: "GOAL_IN_COLLISION",
+    -13: "GOAL_VIOLATES_PATH_CONSTRAINTS", -14: "GOAL_CONSTRAINTS_VIOLATED",
+    -21: "FRAME_TRANSFORM_FAILURE", -22: "COLLISION_CHECKING_UNAVAILABLE",
+    -23: "ROBOT_STATE_STALE", -25: "COMMUNICATION_FAILURE", -31: "NO_IK_SOLUTION",
+    99999: "FAILURE",
+}
+
+
+def motivo_moveit(nombre, mensaje):
+    """Reconoce diagnósticos explícitos de MoveIt sin inferir el motivo por el código."""
+    if not nombre.startswith("moveit"):
+        return None
+    mensaje = mensaje.lower()
+    if "orientation constraint violated" in mensaje:
+        return "orientación"
+    if "found a contact between" in mensaje or "collision between" in mensaje:
+        return "colisión"
+    if "waitforexecution timed out" in mensaje or "controller is taking too long" in mensaje:
+        return "tiempo_controlador"
+    return None
+
+
+def inicio_registro_moveit():
+    directorio = os.environ.get("KINOVA_MOVEIT_LOG_DIR")
+    if not directorio:
+        return None
+    try:
+        archivo = next(Path(directorio).glob("move_group_*.log"), None)
+        return (archivo, archivo.stat().st_size) if archivo else None
+    except OSError:
+        return None
+
+
+def motivos_del_registro(registro):
+    if registro is None:
+        return set()
+    archivo, inicio = registro
+    try:
+        # Acota la lectura para que una ruta con muchos estados inválidos no bloquee la GUI.
+        with archivo.open("rb") as log:
+            log.seek(0, os.SEEK_END)
+            log.seek(max(inicio, log.tell() - 128 * 1024))
+            lineas = log.read().decode("utf-8", errors="replace")
+    except OSError:
+        return set()
+    mensajes = re.findall(r"\[(moveit[^\]]*)\]: (.*)", lineas)
+    return {motivo for nombre, mensaje in mensajes if (motivo := motivo_moveit(nombre, mensaje))}
+
+
+def error_moveit(etapa, codigo, motivos=(), fraccion=None):
+    nombre = NOMBRES_MOVEIT.get(codigo)
+    identificador = f"{nombre}, {codigo}" if nombre else str(codigo)
+    detalle = MENSAJES.get(codigo, "MoveIt devolvió un error sin descripción.")
+    if "orientación" in motivos and codigo in (-1, -2, -11, -13, -14, 99999):
+        detalle += " MoveIt registró puntos que excedían la tolerancia de orientación de la pinza."
+    if "colisión" in motivos and codigo in (-1, -2, -10, -12, 99999):
+        detalle += " MoveIt registró contactos durante la planificación."
+    if "tiempo_controlador" in motivos and codigo in (-4, -6, 99999):
+        detalle = "El controlador no confirmó el fin del movimiento a tiempo."
+    if fraccion is not None and fraccion < .999999:
+        detalle += f" Mejor ruta cartesiana: {fraccion:.0%}."
+    if etapa != "Ejecución de la trayectoria":
+        detalle += " No se ejecutó este tramo."
+    return f"{etapa} ({identificador}). {detalle}"
 
 
 class Brazo(Node):
@@ -177,12 +266,26 @@ class Brazo(Node):
         self.goal_handle = None
         self.cerrando = False
         self.cancelado = False
+        self.diagnostico_moveit = None
+        self.create_subscription(Log, "/rosout", self.leer_diagnostico_moveit, 100)
+
+    def leer_diagnostico_moveit(self, msg):
+        if self.diagnostico_moveit is None:
+            return
+        inicio, motivos, _ = self.diagnostico_moveit
+        instante = msg.stamp.sec * 1_000_000_000 + msg.stamp.nanosec
+        if instante < inicio:
+            return
+        motivo = motivo_moveit(msg.name, msg.msg)
+        if motivo:
+            motivos.add(motivo)
 
     def leer_estado(self, msg):
         self.posiciones = dict(zip(msg.name, msg.position))
         self.ultima_lectura = time.monotonic()
 
-    def mover(self, x, y, z, al_terminar, preparar=False, permitir_curva=True):
+    def mover(self, x, y, z, al_terminar, preparar=False, permitir_curva=True,
+              permitir_giro=False, permitir_inclinacion=False):
         """Envía (x, y, z) sin bloquear; llama al_terminar(codigo) al acabar."""
         if self.ocupado:
             return
@@ -190,14 +293,20 @@ class Brazo(Node):
         if time.monotonic() - self.ultima_lectura > 2 or not all(n in inicial for n in JOINTS):
             al_terminar("No hay un estado reciente de las seis articulaciones.")
             return
+        permitir_giro = permitir_giro and self.pinza_simulada
+        permitir_inclinacion = permitir_inclinacion and self.pinza_simulada
         if not preparar:
             try:
                 transformacion = self.tf.lookup_transform(BASE, EEF, rclpy.time.Time()).transform
                 q = transformacion.rotation
-                # Distancia a Rx(pi), independiente del signo del cuaternión.
-                error = 2 * math.acos(min(1.0, abs(q.x)))
-                if error > TOL_ORIENTACION:
-                    al_terminar("Primero pulsa Preparar pinza: la postura actual no apunta hacia abajo.")
+                # Si el giro es libre, solo importa cuánto se inclina la pinza.
+                componente = math.hypot(q.x, q.y) if permitir_giro or permitir_inclinacion else abs(q.x)
+                error = 2 * math.acos(min(1.0, componente))
+                limite_inclinacion = TOL_ORIENTACION
+                if permitir_inclinacion:
+                    limite_inclinacion += math.radians(INCLINACIONES_SIMULADAS[-1])
+                if error > limite_inclinacion:
+                    al_terminar("Primero pulsa Preparar pinza: la postura actual supera la inclinación admitida.")
                     return
             except TransformException:
                 al_terminar("Aún no hay transformación de la pinza. Espera y vuelve a intentar.")
@@ -215,10 +324,20 @@ class Brazo(Node):
         if not preparar:
             t = transformacion.translation
             vertical = math.hypot(x-t.x, y-t.y) < 0.002
-            if permitir_curva:
-                rutas = rutas_intermedias((t.x, t.y, t.z), destino)
+        giro_en_tramo = permitir_giro and not vertical
+        inclinacion_en_tramo = permitir_inclinacion and not vertical
+        orientaciones_pendientes = deque()
+        if giro_en_tramo:
+            q_base = destino.orientation
+            giro_base = math.atan2(q_base.y, q_base.x)
+            for grados in (45, -45, 90, -90, 135, -135, 180):
+                mitad = giro_base + math.radians(grados) / 2
+                orientaciones_pendientes.append((math.cos(mitad), math.sin(mitad), 0.0, 0.0))
+        if inclinacion_en_tramo:
+            orientaciones_pendientes.extend(orientaciones_inclinadas(x, y))
         candidatos = []
         seleccion = 0
+        mejor_fraccion = None
 
         goal = MoveGroup.Goal()
         goal.request.group_name = GRUPO
@@ -227,7 +346,13 @@ class Brazo(Node):
         goal.request.start_state.joint_state.name = list(inicial)
         goal.request.start_state.joint_state.position = list(inicial.values())
         if not preparar:
-            goal.request.path_constraints.orientation_constraints = [orientacion_abajo()]
+            if inclinacion_en_tramo:
+                restriccion = orientacion_abajo(limite_inclinacion, permitir_giro=True)
+            else:
+                restriccion = orientacion_abajo(permitir_giro=giro_en_tramo)
+                if vertical and (permitir_giro or permitir_inclinacion):
+                    restriccion.orientation = q
+            goal.request.path_constraints.orientation_constraints = [restriccion]
         goal.request.num_planning_attempts = 10
         goal.request.allowed_planning_time = 5.0
         goal.request.max_velocity_scaling_factor = VELOCIDAD
@@ -237,11 +362,39 @@ class Brazo(Node):
         def terminar(codigo):
             self.ocupado = False
             self.goal_handle = None
+            self.diagnostico_moveit = None
             al_terminar(codigo)
+
+        def escuchar_moveit():
+            self.diagnostico_moveit = (self.get_clock().now().nanoseconds, set(), inicio_registro_moveit())
+
+        def informar_error(etapa, codigo, fraccion=None):
+            def informar():
+                if timer is not None:
+                    self.destroy_timer(timer)
+                if self.cancelado or self.cerrando:
+                    terminar("Solicitud cancelada.")
+                    return
+                motivos = set()
+                if self.diagnostico_moveit:
+                    _, causas_ros, registro = self.diagnostico_moveit
+                    motivos = causas_ros | motivos_del_registro(registro)
+                mensaje = error_moveit(etapa, codigo, motivos, fraccion)
+                self.get_logger().warning(mensaje)
+                terminar(mensaje)
+
+            # El resultado de la acción y /rosout se entregan por canales distintos.
+            timer = self.create_timer(.15, informar) if self.diagnostico_moveit else None
+            if timer is None:
+                informar()
 
         def ejecutado(futuro):
             try:
-                terminar(futuro.result().result.error_code.val)
+                codigo = futuro.result().result.error_code.val
+                if codigo == 1:
+                    terminar(codigo)
+                else:
+                    informar_error("Ejecución de la trayectoria", codigo)
             except Exception as exc:
                 terminar(f"Error de ejecución: {exc}")
 
@@ -250,7 +403,11 @@ class Brazo(Node):
                 resultado = futuro.result().result
                 if resultado.error_code.val in (-1, -2, -31, 99999) and siguiente_postura():
                     return
-                ejecutar_plan(resultado.error_code.val, resultado.planned_trajectory)
+                if resultado.error_code.val == 1:
+                    ejecutar_plan(resultado.error_code.val, resultado.planned_trajectory)
+                else:
+                    etapa = "Planificación de la postura" if preparar else "Planificación de la ruta curva"
+                    informar_error(etapa, resultado.error_code.val, mejor_fraccion)
             except Exception as exc:
                 terminar(f"Error al revisar el plan: {exc}")
 
@@ -270,6 +427,7 @@ class Brazo(Node):
                     return
                 orden = ExecuteTrajectory.Goal()
                 orden.trajectory = trayectoria
+                escuchar_moveit()
                 self.ejecutor.send_goal_async(orden).add_done_callback(aceptar_ejecucion)
             except Exception as exc:
                 terminar(f"Error al revisar el plan: {exc}")
@@ -290,7 +448,7 @@ class Brazo(Node):
             try:
                 self.goal_handle = futuro.result()
                 if self.goal_handle is None or not self.goal_handle.accepted:
-                    terminar(None)
+                    terminar("MoveIt rechazó la solicitud de planificación antes de calcular una trayectoria.")
                     return
                 if self.cerrando or self.cancelado:
                     self.goal_handle.cancel_goal_async()
@@ -302,6 +460,8 @@ class Brazo(Node):
             if self.cerrando or self.cancelado:
                 terminar("Solicitud cancelada; no se ejecutó el plan.")
             else:
+                if self.diagnostico_moveit is None:
+                    escuchar_moveit()
                 self.cliente.send_goal_async(goal).add_done_callback(aceptada)
 
         def seleccionar_postura():
@@ -346,14 +506,17 @@ class Brazo(Node):
             peticion.max_acceleration_scaling_factor = VELOCIDAD
 
             def calculado(futuro):
+                nonlocal mejor_fraccion
                 try:
                     resultado = futuro.result()
+                    if resultado.error_code.val in (1, -1, -31):
+                        mejor_fraccion = max(mejor_fraccion or 0., resultado.fraction)
                     if self.cancelado or self.cerrando:
                         terminar('Solicitud cancelada; no se ejecutó el plan.')
                     elif resultado.error_code.val == 1 and resultado.fraction >= 0.999999:
                         ejecutar_plan(1, resultado.solution)
                     elif resultado.error_code.val not in (1, -1, -31):
-                        terminar(resultado.error_code.val)
+                        informar_error("Trayectoria cartesiana", resultado.error_code.val)
                     else:
                         if rutas:
                             self.get_logger().info('Recta incompleta; comprobando una ruta por puntos intermedios.')
@@ -363,7 +526,7 @@ class Brazo(Node):
                             plan_curvo()
                         else:
                             detalle = 'La subida/bajada debe ser recta; no se permite un desvío lateral.' if vertical else 'Activa Permitir ruta curva o elige un punto intermedio.'
-                            terminar(f"La postura de destino tiene solución, pero solo se calculó el {100*resultado.fraction:.0f}% de la recta. No se ejecutó. {detalle}")
+                            terminar(f"Trayectoria cartesiana incompleta. Se calculó el {mejor_fraccion:.0%} de la ruta. {detalle}")
                 except Exception as exc:
                     terminar(f"Error de trayectoria cartesiana: {exc}")
 
@@ -402,7 +565,11 @@ class Brazo(Node):
                     if self.cancelado or self.cerrando:
                         terminar('Solicitud cancelada.')
                     elif resultado.error_code.val != 1:
-                        terminar('No se encontró postura tras probar varias semillas con la pinza hacia abajo. Puede depender de límites, orientación o singularidad; no hay un límite impuesto en el centro del tablero.')
+                        detalle = " con los giros de muñeca probados" if giro_en_tramo else ""
+                        if inclinacion_en_tramo:
+                            detalle += " y con las inclinaciones probadas" if giro_en_tramo else " con las inclinaciones probadas"
+                        terminar(f"No se encontró postura tras probar varias semillas{detalle}. "
+                                 "El destino puede estar cerca del límite de alcance o de una singularidad.")
                     else:
                         validacion = GetStateValidity.Request()
                         validacion.robot_state = resultado.solution
@@ -433,7 +600,7 @@ class Brazo(Node):
                     terminar("Solicitud cancelada; no se ejecutó el plan.")
                     return
                 if resultado.error_code.val not in (1, -31):
-                    terminar(resultado.error_code.val)
+                    informar_error("Cinemática inversa del destino", resultado.error_code.val)
                     return
                 if resultado.error_code.val == 1:
                     solucion = dict(zip(resultado.solution.joint_state.name,
@@ -445,9 +612,18 @@ class Brazo(Node):
                 if semillas:
                     consultar_semilla()
                     return
+                if not candidatos and orientaciones_pendientes:
+                    q_destino = destino.orientation
+                    q_destino.x, q_destino.y, q_destino.z, q_destino.w = orientaciones_pendientes.popleft()
+                    consulta.ik_request.pose_stamped.pose = destino
+                    semillas.extend(semillas_ik(inicial))
+                    consultar_semilla()
+                    return
                 if not candidatos:
                     diagnosticar()
                     return
+                if not preparar and permitir_curva:
+                    rutas.extend(rutas_intermedias((t.x, t.y, t.z), destino))
                 candidatos.sort(key=lambda s: sum((s[n]-inicial[n])**2 for n in JOINTS))
                 seleccionar_postura()
                 if preparar:
@@ -518,7 +694,7 @@ class Brazo(Node):
 
 
 class App:
-    def __init__(self, root, brazo, tablero=None):
+    def __init__(self, root, brazo, tablero=None, reiniciar=None):
         self.root, self.brazo = root, brazo
         self.resultados = queue.Queue()
         self.en_movimiento = False
@@ -527,8 +703,12 @@ class App:
         self.pasos_ciclo = deque()
         self.paso_ciclo = None
         self.ciclo_cancelado = False
-        self.pieza_en_pinza = False
+        self.tablero_editable = None
+        self.escena_incierta = False
+        self.operacion_escena = None
+        self.acm_ciclo = None
         self.boton_traslado = None
+        self.boton_inclinacion = None
         root.title("Kinova Gen3 Lite — Mover a (x, y, z)")
 
         marco = ttk.Frame(root, padding=16)
@@ -570,11 +750,21 @@ class App:
         self.permitir_curva = tk.BooleanVar(value=True)
         ttk.Checkbutton(marco, text="Permitir ruta curva si falla la recta",
                         variable=self.permitir_curva).grid(row=8, column=0, columnspan=4)
+        self.permitir_giro = tk.BooleanVar(value=False)
+        if brazo.pinza_simulada:
+            self.control_giro = ttk.Checkbutton(marco, text="Permitir giro de pinza hacia abajo",
+                                               variable=self.permitir_giro)
+            self.control_giro.grid(row=9, column=0, columnspan=4)
+            self.boton_inclinacion = ttk.Button(
+                marco, text="Mover XYZ con inclinación",
+                command=lambda: self.mover(preparar=True, permitir_inclinacion=True))
+            self.boton_inclinacion.grid(row=10, column=0, columnspan=4, pady=(4, 0))
         self.estado = ttk.Label(marco, text="Gen3 Lite: preparar también se mueve al XYZ indicado. XYZ es el montaje de la pinza, no las puntas.", foreground="gray", wraplength=320)
-        self.estado.grid(row=9, column=0, columnspan=4)
+        self.estado.grid(row=11, column=0, columnspan=4)
         if tablero is not None:
             from brazo_kinova.control.agarre import cargar_agarre
             from brazo_kinova.control.conversion import cargar_base
+            from brazo_kinova.simulacion.tablero_editable import TableroEditable
 
             self.base_tablero = cargar_base()
             self.agarre = cargar_agarre()
@@ -582,11 +772,12 @@ class App:
             # del ciclo físico se conserva en agarre.json.
             borde = tablero["centro_y_m"] - tablero["ancho_tablero_m"]/2
             self.agarre["posicion_segura_base_m"] = {"x": 0.20, "y": borde - 0.03, "z": 0.30}
-            qos = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)
-            self.publicador_pieza = brazo.create_publisher(MarkerArray, "/semillero/escena_virtual", qos)
-            self.mostrar_pieza(tablero["casilla_pieza"])
-            controles = ttk.LabelFrame(marco, text="Traslado sobre el tablero virtual", padding=8)
-            controles.grid(row=10, column=0, columnspan=4, pady=(10, 0))
+            self.tablero_editable = TableroEditable(brazo, tablero, EEF)
+            panel_tablero = ttk.Frame(root, padding=(0, 16, 16, 16))
+            panel_tablero.grid(row=0, column=1, sticky="n")
+            self.crear_editor_piezas(panel_tablero)
+            controles = ttk.LabelFrame(panel_tablero, text="Traslado sobre el tablero virtual", padding=8)
+            controles.grid(row=1, column=0, pady=(10, 0), sticky="ew")
             ttk.Label(controles, text="Origen").grid(row=0, column=0)
             ttk.Label(controles, text="Destino").grid(row=0, column=2)
             self.origen = ttk.Entry(controles, width=5, justify="center")
@@ -594,15 +785,144 @@ class App:
             for entrada, casilla, columna in ((self.origen, "e4", 1), (self.destino, "e5", 3)):
                 entrada.insert(0, casilla)
                 entrada.grid(row=0, column=columna, padx=4)
+            self.permitir_inclinacion_ciclo = tk.BooleanVar(value=False)
+            if brazo.pinza_simulada:
+                self.control_inclinacion_ciclo = ttk.Checkbutton(
+                    controles, text="Permitir inclinación en el traslado",
+                    variable=self.permitir_inclinacion_ciclo)
+                self.control_inclinacion_ciclo.grid(row=2, column=0, columnspan=4)
             self.boton_traslado = ttk.Button(controles, text="Mover entre casillas",
                                              command=self.mover_entre_casillas)
-            self.boton_traslado.grid(row=1, column=0, columnspan=4, pady=(6, 0))
+            self.boton_traslado.grid(row=3, column=0, columnspan=4, pady=(6, 0))
+            self.bloquear(True)
+            self.estado.config(text="Cargando piezas en MoveIt…", foreground="#1565c0")
+            self.esperar_escena(self.tablero_editable.cargar, self.iniciar_tablero)
+        if reiniciar is not None:
+            ttk.Button(marco, text="Reiniciar simulación", command=reiniciar).grid(
+                row=13, column=0, columnspan=4, pady=(10, 0))
         self.root.after(100, self.recibir)
 
     def recibir(self):
         while not self.resultados.empty():
-            self.terminado(self.resultados.get_nowait())
+            resultado = self.resultados.get_nowait()
+            if callable(resultado):
+                resultado()
+            else:
+                self.terminado(resultado)
         self.root.after(100, self.recibir)
+
+    @property
+    def pieza_en_pinza(self):
+        return self.tablero_editable is not None and self.tablero_editable.en_pinza is not None
+
+    def crear_editor_piezas(self, panel):
+        from brazo_kinova.simulacion.escena_virtual import COLORES, PIEZAS
+
+        editor = ttk.LabelFrame(panel, text="Piezas del tablero", padding=8)
+        editor.grid(row=0, column=0, sticky="ew")
+        self.inventario = ttk.Treeview(editor, columns=("casilla", "tipo", "color"),
+                                      show="headings", height=5, selectmode="browse")
+        for columna, ancho in (("casilla", 57), ("tipo", 83), ("color", 70)):
+            self.inventario.heading(columna, text=columna.capitalize())
+            self.inventario.column(columna, width=ancho, anchor="center")
+        self.inventario.grid(row=0, column=0, columnspan=3, sticky="ew")
+        scroll = ttk.Scrollbar(editor, orient="vertical", command=self.inventario.yview)
+        scroll.grid(row=0, column=3, sticky="ns")
+        self.inventario.configure(yscrollcommand=scroll.set)
+        self.inventario.bind("<<TreeviewSelect>>", self.seleccionar_pieza)
+
+        casillas = tuple(f"{col}{fila}" for fila in range(1, 9) for col in "abcdefgh")
+        self.casilla_editor = ttk.Combobox(editor, values=casillas, state="readonly", width=4)
+        self.tipo_pieza = ttk.Combobox(editor, values=tuple(PIEZAS), state="readonly", width=8)
+        self.color_pieza = ttk.Combobox(editor, values=tuple(COLORES), state="readonly", width=8)
+        for columna, (campo, inicial) in enumerate(((self.casilla_editor, "e4"),
+                                                    (self.tipo_pieza, "Rey"), (self.color_pieza, "Blanca"))):
+            campo.set(inicial)
+            campo.grid(row=1, column=columna, pady=5, padx=2)
+        self.boton_editar = ttk.Button(editor, text="Añadir o actualizar", command=self.editar_pieza)
+        self.boton_editar.grid(row=2, column=0, columnspan=2, padx=2)
+        self.boton_quitar = ttk.Button(editor, text="Quitar", command=lambda: self.editar_pieza(quitar=True))
+        self.boton_quitar.grid(row=2, column=2, padx=2)
+
+    def seleccionar_pieza(self, _evento):
+        seleccion = self.inventario.selection()
+        if seleccion and not self.en_movimiento and not self.pieza_en_pinza and not self.escena_incierta:
+            casilla = seleccion[0]
+            pieza = self.tablero_editable.piezas[casilla]
+            self.casilla_editor.set(casilla)
+            self.tipo_pieza.set(pieza.tipo)
+            self.color_pieza.set(pieza.color)
+
+    def iniciar_tablero(self, _respuesta):
+        self.refrescar_tablero()
+        self.bloquear(False)
+        self.estado.config(text="Tablero listo. Elige dos casillas o edita las piezas.", foreground="#2e7d32")
+
+    def refrescar_tablero(self):
+        tablero = self.tablero_editable
+        tablero.publicar(self.agarre["agarre_y"])
+        self.inventario.delete(*self.inventario.get_children())
+        for casilla, pieza in sorted(tablero.piezas.items()):
+            self.inventario.insert("", "end", iid=casilla, values=(casilla, pieza.tipo, pieza.color))
+
+    def editar_pieza(self, quitar=False):
+        if self.en_movimiento or self.escena_incierta or self.pieza_en_pinza:
+            return
+        tablero = self.tablero_editable
+        casilla = self.casilla_editor.get()
+        pieza = tablero.piezas.get(casilla)
+        if quitar and pieza is None:
+            self.estado.config(text=f"No hay pieza en {casilla}.", foreground="#c62828")
+            return
+        if not quitar:
+            pieza = tablero.nueva_pieza(casilla, self.tipo_pieza.get(), self.color_pieza.get())
+
+        def aplicar():
+            if quitar:
+                return tablero.quitar(pieza)
+            return tablero.cambiar(mundo=[tablero.objeto(casilla, pieza)])
+
+        def confirmar(_respuesta):
+            if quitar:
+                del tablero.piezas[casilla]
+                tablero.borradas.add(pieza.id)
+            else:
+                tablero.piezas[casilla] = pieza
+            self.refrescar_tablero()
+            self.bloquear(False)
+            texto = f"{casilla} quedó libre." if quitar else f"{pieza.tipo} {pieza.color.lower()} en {casilla}."
+            self.estado.config(text=texto, foreground="#2e7d32")
+
+        self.bloquear(True)
+        self.esperar_escena(aplicar, confirmar)
+
+    def esperar_escena(self, solicitar, confirmar):
+        # Los servicios ROS se completan fuera del hilo de Tk.
+        token = object()
+        self.operacion_escena = token
+        alarma = self.root.after(8000, lambda: finalizar(None))
+
+        def finalizar(futuro):
+            if self.operacion_escena is not token:
+                return
+            self.operacion_escena = None
+            self.root.after_cancel(alarma)
+            try:
+                respuesta = futuro.result() if futuro is not None else None
+                if respuesta is None or not getattr(respuesta, "success", True):
+                    raise RuntimeError("MoveIt no confirmó el cambio de escena.")
+            except Exception as error:
+                self.escena_incierta = True
+                self.pasos_ciclo.clear()
+                self.bloquear(False)
+                self.estado.config(text=f"{error} Pulsa Reiniciar simulación.", foreground="#c62828")
+                return
+            confirmar(respuesta)
+
+        try:
+            solicitar().add_done_callback(lambda futuro: self.resultados.put(lambda: finalizar(futuro)))
+        except Exception:
+            finalizar(None)
 
     def ajustar(self, eje, signo):
         """Cambia la casilla un paso. El brazo se mueve al pulsar Mover."""
@@ -613,8 +933,8 @@ class App:
         self.casillas[eje].delete(0, tk.END)
         self.casillas[eje].insert(0, f"{valor + signo * PASO:.2f}")
 
-    def mover(self, preparar=False):
-        if self.en_movimiento:
+    def mover(self, preparar=False, permitir_inclinacion=False):
+        if self.en_movimiento or self.escena_incierta or self.pieza_en_pinza:
             return
         try:
             x, y, z = (float(self.casillas[eje].get()) for eje in "xyz")
@@ -628,18 +948,26 @@ class App:
             self.estado.config(text="MoveIt no responde. Lanza bash brazo_kinova/simular_brazo.sh",
                                foreground="#c62828")
             return
-        self.enviar_movimiento((x, z, y), f"Moviendo a ({x}, {y}, {z})…", preparar,
-                               self.permitir_curva.get())
+        modo = " con inclinación" if permitir_inclinacion else ""
+        self.enviar_movimiento((x, z, y), f"Moviendo{modo} a ({x}, {y}, {z})…", preparar,
+                               self.permitir_curva.get(), permitir_inclinacion=permitir_inclinacion)
 
     def mover_entre_casillas(self):
         from brazo_kinova.control.agarre import secuencia
 
-        if self.en_movimiento:
+        if self.en_movimiento or self.escena_incierta or self.pieza_en_pinza:
             return
         origen = self.origen.get().strip().lower()
         destino = self.destino.get().strip().lower()
+        tablero = self.tablero_editable
         try:
             pasos = secuencia(origen, destino, {}, self.base_tablero, self.agarre)
+            pieza = tablero.piezas.get(origen)
+            if pieza is None:
+                raise ValueError(f"No hay pieza en {origen}.")
+            ocupante = tablero.piezas.get(destino)
+            if ocupante is not None:
+                raise ValueError(f"{destino} está ocupada: {ocupante.tipo} {ocupante.color.lower()}.")
         except ValueError as error:
             self.estado.config(text=str(error), foreground="#c62828")
             return
@@ -647,28 +975,68 @@ class App:
             self.estado.config(text="MoveIt todavía no está listo.", foreground="#c62828")
             return
 
-        if self.pieza_en_pinza:
-            self.estado.config(text="La pieza sigue en la pinza. Reinicia la simulación.",
-                               foreground="#c62828")
-            return
         if not self.brazo.pinza.server_is_ready():
             self.estado.config(text="El controlador de la pinza todavía no está listo.",
                                foreground="#c62828")
             return
 
         self.ciclo_cancelado = False
-        self.destino_ciclo = destino
-        self.mostrar_pieza(origen)
+        self.giro_ciclo = self.permitir_giro.get()
+        self.inclinacion_ciclo = self.permitir_inclinacion_ciclo.get()
+        if self.inclinacion_ciclo:
+            altura_segura = self.agarre["posicion_segura_base_m"]["z"]
+            centro = (self.tablero["centro_x_m"], self.tablero["centro_y_m"], altura_segura)
+            pasos.insert(-1, ("h", "retirarse por encima del centro del tablero", "preparar", centro))
+        self.origen_ciclo, self.destino_ciclo, self.pieza_ciclo = origen, destino, pieza
         self.pasos_ciclo.extend(pasos)
         self.enviar_paso()
 
-    def mostrar_pieza(self, casilla=None):
-        from brazo_kinova.simulacion.escena_virtual import marca_pieza
+    def habilitar_contacto(self):
+        from brazo_kinova.simulacion.tablero_editable import permitir_contacto
 
-        marca = marca_pieza(self.tablero, casilla=casilla,
-                            altura_agarre=self.agarre["agarre_y"],
-                            efector=EEF if self.pieza_en_pinza else None)
-        self.publicador_pieza.publish(MarkerArray(markers=[marca]))
+        tablero = self.tablero_editable
+
+        def aplicar(respuesta):
+            self.acm_ciclo = respuesta.scene.allowed_collision_matrix
+            matriz = permitir_contacto(self.acm_ciclo, self.pieza_ciclo.objeto_id)
+            self.esperar_escena(lambda: tablero.cambiar(matriz=matriz),
+                                lambda _: self.enviar_paso())
+
+        self.esperar_escena(tablero.leer_matriz, aplicar)
+
+    def adjuntar_pieza(self, continuar):
+        tablero = self.tablero_editable
+        pieza = self.pieza_ciclo
+
+        def confirmar(_respuesta):
+            del tablero.piezas[self.origen_ciclo]
+            tablero.en_pinza = pieza
+            self.refrescar_tablero()
+            continuar()
+
+        self.esperar_escena(lambda: tablero.adjuntar(pieza, self.agarre["agarre_y"]), confirmar)
+
+    def depositar_pieza(self, continuar):
+        tablero = self.tablero_editable
+        pieza, destino = self.pieza_ciclo, self.destino_ciclo
+
+        def confirmar(_respuesta):
+            tablero.en_pinza = None
+            tablero.piezas[destino] = pieza
+            self.refrescar_tablero()
+            continuar()
+
+        def colocar(_respuesta):
+            self.esperar_escena(lambda: tablero.cambiar(mundo=[tablero.objeto(destino, pieza)]), confirmar)
+
+        self.esperar_escena(lambda: tablero.separar(pieza), colocar)
+
+    def restaurar_contacto(self, continuar):
+        matriz, self.acm_ciclo = self.acm_ciclo, None
+        if matriz is None:
+            continuar()
+            return
+        self.esperar_escena(lambda: self.tablero_editable.cambiar(matriz=matriz), lambda _: continuar())
 
     def enviar_paso(self):
         self.paso_ciclo = self.pasos_ciclo.popleft()
@@ -683,28 +1051,44 @@ class App:
             self.brazo.mover_pinza(posicion, fuerza, self.resultados.put)
             self.espera = self.root.after(ESPERA_MAX * 1000, self.sin_respuesta)
         else:
-            self.enviar_movimiento(valor, mensaje, preparar=(tipo == "preparar"),
-                                   permitir_curva=(letra in ("e", "h")))
+            # Con la pieza ya depositada y la pinza arriba, la retirada puede
+            # recuperar la postura vertical sin conservar el ángulo de colocación.
+            retirada = self.inclinacion_ciclo and letra == "h" and (tipo == "preparar" or not self.pasos_ciclo)
+            self.enviar_movimiento(valor, mensaje, preparar=(tipo == "preparar" or retirada),
+                                   permitir_curva=(letra in ("e", "h")),
+                                   permitir_giro=self.giro_ciclo and not retirada,
+                                   permitir_inclinacion=self.inclinacion_ciclo and not retirada)
 
     def bloquear(self, activo):
         self.en_movimiento = activo
-        estado = "disabled" if activo else "normal"
+        bloqueado = activo or self.escena_incierta or self.pieza_en_pinza
+        estado = "disabled" if bloqueado else "normal"
         self.boton.config(state=estado)
         self.preparar.config(state=estado)
+        if self.boton_inclinacion is not None:
+            self.boton_inclinacion.config(state=estado)
         if self.boton_traslado is not None:
             self.boton_traslado.config(state=estado)
+            for boton in (self.boton_editar, self.boton_quitar):
+                boton.config(state=estado)
+            for selector in (self.casilla_editor, self.tipo_pieza, self.color_pieza):
+                selector.config(state="disabled" if bloqueado else "readonly")
 
-    def enviar_movimiento(self, punto, mensaje, preparar=False, permitir_curva=False):
+    def enviar_movimiento(self, punto, mensaje, preparar=False, permitir_curva=False,
+                          permitir_giro=None, permitir_inclinacion=False):
         self.bloquear(True)
         self.estado.config(text=mensaje, foreground="#1565c0")
         # Una cola evita manipular Tkinter desde el hilo de ROS.
+        if permitir_giro is None:
+            permitir_giro = self.permitir_giro.get()
         self.brazo.mover(*punto, self.resultados.put, preparar=preparar,
-                         permitir_curva=permitir_curva)
+                         permitir_curva=permitir_curva, permitir_giro=permitir_giro,
+                         permitir_inclinacion=permitir_inclinacion)
         self.espera = self.root.after(ESPERA_MAX * 1000, self.sin_respuesta)
 
     def pinza(self, abrir):
         """Abre o cierra la pinza; mientras tanto no se aceptan otras órdenes."""
-        if self.en_movimiento:
+        if self.en_movimiento or self.escena_incierta or self.pieza_en_pinza:
             return
         self.bloquear(True)
         self.estado.config(text="Abriendo pinza…" if abrir else "Cerrando pinza…", foreground="#1565c0")
@@ -725,29 +1109,43 @@ class App:
             self.espera = None
         paso, self.paso_ciclo = self.paso_ciclo, None
         if paso is not None:
-            letra, texto, _, _ = paso
+            letra, texto, tipo, _ = paso
             exito = codigo[1] if isinstance(codigo, tuple) else codigo == 1
+
+            def continuar():
+                if exito and self.pasos_ciclo and not self.ciclo_cancelado:
+                    self.enviar_paso()
+                    return
+                self.pasos_ciclo.clear()
+                if exito and not self.ciclo_cancelado:
+                    mensaje = f"Pieza en {self.destino_ciclo}. Brazo fuera del tablero."
+                    color = "#2e7d32"
+                else:
+                    detalle = codigo[0] if isinstance(codigo, tuple) else MENSAJES.get(codigo, str(codigo))
+                    if self.ciclo_cancelado:
+                        detalle = "Se agotó el tiempo; se solicitó cancelar."
+                    mensaje = (f"{self.origen_ciclo} → {self.destino_ciclo} · "
+                               f"Ciclo detenido en {letra}) {texto}. {detalle}")
+                    if self.pieza_en_pinza:
+                        mensaje += " La pieza sigue en la pinza. Pulsa Reiniciar simulación."
+                    color = "#c62828"
+
+                def finalizar():
+                    self.bloquear(False)
+                    self.estado.config(text=mensaje, foreground=color)
+
+                self.restaurar_contacto(finalizar)
+
             if exito and letra == "c":
-                self.pieza_en_pinza = True
-                self.mostrar_pieza()
+                self.adjuntar_pieza(continuar)
             elif exito and letra == "g":
-                self.pieza_en_pinza = False
-                self.mostrar_pieza(self.destino_ciclo)
-            if exito and self.pasos_ciclo:
-                self.enviar_paso()
-                return
-            self.pasos_ciclo.clear()
-            if exito and not self.ciclo_cancelado:
-                self.bloquear(False)
-                self.estado.config(text=f"Pieza en {self.destino_ciclo}. Brazo fuera del tablero.",
-                                   foreground="#2e7d32")
-                return
-            detalle = codigo[0] if isinstance(codigo, tuple) else MENSAJES.get(codigo, str(codigo))
-            if self.ciclo_cancelado:
-                detalle = "Se agotó el tiempo; se solicitó cancelar."
-            self.bloquear(False)
-            self.estado.config(text=f"Ciclo detenido en {letra}) {texto}. {detalle}",
-                               foreground="#c62828")
+                self.depositar_pieza(continuar)
+            elif exito and not self.ciclo_cancelado and letra == "a" and tipo == "pinza":
+                self.habilitar_contacto()
+            elif exito and letra == "h":
+                self.restaurar_contacto(continuar)
+            else:
+                continuar()
             return
         self.bloquear(False)
         if isinstance(codigo, tuple):   # (texto, éxito) de la pinza
@@ -770,7 +1168,10 @@ def main():
                         help="Usa la convención angular de la pinza ficticia")
     parser.add_argument("--tablero-virtual", action="store_true",
                         help="Habilita el traslado entre casillas en hardware ficticio")
+    parser.add_argument("--reinicio-gestionado", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args()
+    if (args.reinicio_gestionado or args.tablero_virtual) and not args.simulado:
+        parser.error("El tablero virtual y el reinicio gestionado requieren --simulado.")
     tablero = None
     if args.tablero_virtual:
         from brazo_kinova.simulacion.escena_virtual import CONFIG, cargar_config
@@ -786,9 +1187,16 @@ def main():
     executor.add_node(brazo)
     hilo = threading.Thread(target=executor.spin, daemon=True)
     hilo.start()
+    salida = 0
     try:
         root = tk.Tk()
-        App(root, brazo, tablero)
+
+        def reiniciar():
+            nonlocal salida
+            salida = CODIGO_REINICIO_SIMULACION
+            root.destroy()
+
+        App(root, brazo, tablero, reiniciar=reiniciar if args.reinicio_gestionado else None)
         root.protocol("WM_DELETE_WINDOW", root.destroy)   # la X cierra el programa
         # Ctrl + C y Ctrl + Z (en la terminal o en la ventana) cierran la
         # interfaz, igual que la X. Ctrl + Z normalmente solo pausa el
@@ -811,7 +1219,8 @@ def main():
         hilo.join(timeout=2.0)
         brazo.destroy_node()
         rclpy.shutdown()
+    return salida
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
