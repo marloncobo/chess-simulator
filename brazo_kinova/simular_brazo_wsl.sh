@@ -8,12 +8,14 @@ CONFIG=kinova_gen3_lite_moveit_config
 GUI=true
 RVIZ=true
 TABLERO=true
+MOTOR=""
 usage() {
-  echo "Uso: bash simular_brazo_wsl.sh [--workspace RUTA] [--sin-rviz] [--sin-gui] [--sin-tablero]"
+  echo "Uso: bash simular_brazo_wsl.sh [--stockfish RUTA] [--workspace RUTA] [--sin-rviz] [--sin-gui] [--sin-tablero]"
 }
 while (($#)); do
   case "$1" in
     --workspace) [[ $# -ge 2 ]] || { usage; exit 2; }; WORKSPACE="$2"; shift 2 ;;
+    --stockfish) [[ $# -ge 2 && -x "$2" ]] || { usage; exit 2; }; MOTOR="$2"; shift 2 ;;
     --sin-rviz) RVIZ=false; shift ;;
     --sin-gui) GUI=false; shift ;;
     --sin-tablero) TABLERO=false; shift ;;
@@ -21,6 +23,11 @@ while (($#)); do
     *) usage; exit 2 ;;
   esac
 done
+if [[ -n "$MOTOR" ]]; then
+  $GUI && $TABLERO || { usage; exit 2; }
+  export KINOVA_FICTICIO=1
+  python3 -c 'import chess.engine' || exit 1
+fi
 for setup in /opt/ros/humble/setup.bash "$WORKSPACE/install/setup.bash"; do
   if [[ ! -f "$setup" ]]; then
     echo "No existe $setup. Instala ROS o compila el workspace indicado." >&2
@@ -75,7 +82,13 @@ iniciar_simulacion() {
   mkdir -p -- "$directorio_logs"
   KINOVA_MOVEIT_LOG_DIR="$(mktemp -d "$directorio_logs/kinova-moveit-${ROS_DOMAIN_ID}-XXXXXX")"
   export KINOVA_MOVEIT_LOG_DIR
-  start env ROS_LOG_DIR="$KINOVA_MOVEIT_LOG_DIR" ros2 launch "$CONFIG" robot.launch.py robot_ip:=127.0.0.1 \
+  # En Humble 2.5.10 el gestor destruye callbacks después de descargar el plugin.
+  local -a entorno_moveit=()
+  local plugin=/opt/ros/humble/lib/libmoveit_simple_controller_manager.so.2.5.10
+  if [[ -f "$plugin" ]]; then
+    entorno_moveit+=("LD_PRELOAD=$plugin${LD_PRELOAD:+:$LD_PRELOAD}")
+  fi
+  start env "${entorno_moveit[@]}" ROS_LOG_DIR="$KINOVA_MOVEIT_LOG_DIR" ros2 launch "$CONFIG" robot.launch.py robot_ip:=127.0.0.1 \
     use_fake_hardware:=true launch_rviz:=false
   # Espera el servidor de MoveIt antes de abrir la interfaz.
   python3 - <<'PY'
@@ -146,6 +159,7 @@ PY
   if $GUI; then
     opciones_gui=(--simulado --reinicio-gestionado)
     if $TABLERO; then opciones_gui+=(--tablero-virtual); fi
+    if [[ -n "$MOTOR" ]]; then opciones_gui+=(--stockfish "$MOTOR"); fi
     start python3 -m brazo_kinova.control.mover_xyz "${opciones_gui[@]}"
     pid_gui=$!
   fi

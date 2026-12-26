@@ -17,6 +17,7 @@ El grupo de planificación es `arm` y el montaje de la pinza es
 
 ## Guías
 
+- [Instalación y partida en Ubuntu nativo](../docs/INSTALACION_UBUNTU.md)
 - [Comandos del Kinova](../docs/comandos/kinova.md)
 - [Simulación en Windows y WSL](../docs/KINOVA_SIMULACION_WSL.md)
 - [Conexión al Kinova físico](../docs/BRAZO_REAL_WSL.md)

@@ -1,7 +1,6 @@
 # Conectar el Kinova Gen3 Lite desde Windows y Ubuntu WSL
 
-Guía para el workspace `~/kinova_revision/ros2_ws` y el proyecto ubicado en
-`C:\Users\Usuario\Desktop\chess-simulator`. Requiere ROS 2 Humble, MoveIt 2
+Definir `KINOVA_WS` y `PROYECTO` con las rutas absolutas del espacio de trabajo y del clon en Ubuntu antes de usar estos ejemplos. Requiere ROS 2 Humble, MoveIt 2
 y el workspace Kortex compilado.
 
 Los parámetros de lanzamiento se comprobaron contra los paquetes instalados.
@@ -74,7 +73,7 @@ En los dos primeros bloques, sustituye `192.168.1.10` si la IP confirmada es otr
 ## 3. Terminal 1: controlador del brazo real
 
 ```bash
-cd ~/kinova_revision/ros2_ws
+cd "${KINOVA_WS:?Define KINOVA_WS}"
 
 source /opt/ros/humble/setup.bash
 source install/setup.bash
@@ -98,7 +97,7 @@ configuración de credenciales del driver sin publicarlas en el repositorio.
 ## 4. Terminal 2: comprobar estado e iniciar MoveIt
 
 ```bash
-cd ~/kinova_revision/ros2_ws
+cd "${KINOVA_WS:?Define KINOVA_WS}"
 
 source /opt/ros/humble/setup.bash
 source install/setup.bash
@@ -137,10 +136,10 @@ y el publicador del estado del robot dependen de la terminal 1.
 ## 5. Terminal 3: RViz del proyecto y GUI
 
 ```bash
-cd /mnt/c/Users/Usuario/Desktop/chess-simulator
+cd "${PROYECTO:?Define PROYECTO}"
 
 source /opt/ros/humble/setup.bash
-source ~/kinova_revision/ros2_ws/install/setup.bash
+source "${KINOVA_WS:?Define KINOVA_WS}"/install/setup.bash
 
 export ROS_DOMAIN_ID=74
 export ROS_LOCALHOST_ONLY=1
@@ -185,7 +184,7 @@ emergencia física.
 Para iniciar únicamente la simulación, en una terminal de Ubuntu WSL:
 
 ```bash
-cd /mnt/c/Users/Usuario/Desktop/chess-simulator
+cd "${PROYECTO:?Define PROYECTO}"
 bash brazo_kinova/simular_brazo_wsl.sh
 ```
 

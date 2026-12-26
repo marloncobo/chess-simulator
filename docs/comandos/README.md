@@ -1,6 +1,6 @@
 # Comandos del proyecto
 
-Ejecuta los comandos en PowerShell desde la raíz de `chess-simulator`.
+Ejecuta los comandos desde la raíz del clon. Para la simulación usa Bash en [Ubuntu nativo](../INSTALACION_UBUNTU.md). Los bloques de PowerShell corresponden a Windows.
 
 - [Preparar el entorno](entorno.md)
 - [Cámaras, iPhone y calibración](camaras.md)

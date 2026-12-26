@@ -31,7 +31,7 @@ Consulta [escena_virtual.json](../brazo_kinova/config/escena_virtual.json) para 
 de referencia de la pieza cuando tengas las medidas. Para iniciar solo el brazo, usa
 `simular_brazo_wsl.cmd --sin-tablero`.
 
-## Mover una pieza entre casillas
+## Mover una pieza entre casillas en modo manual (sin `--stockfish`)
 
 El panel **Piezas del tablero** arranca con un rey blanco en `e4`, una
 torre negra en `b5` y un peón blanco en `f6`. Selecciona una casilla, un tipo
@@ -110,10 +110,10 @@ las que ya recibió. Los obstáculos permanecen en MoveIt hasta reiniciarlo.
 Volver a ejecutarlo actualiza únicamente el tablero y las piezas fijas que publique ese archivo de configuración.
 
 En Ubuntu, `bash brazo_kinova/simular_brazo.sh` usa `~/ros2_ws` como workspace
-predeterminado. Para el lanzador de Windows, la ruta por defecto es `~/kinova_revision/ros2_ws`. Para cambiarla, desde Ubuntu:
+predeterminado. El lanzador de Windows tiene otra ruta predeterminada. Para indicar explícitamente el espacio de trabajo desde Ubuntu:
 
 ```bash
-cd /mnt/c/Users/Usuario/Desktop/chess-simulator
+# Desde la raíz del clon en Ubuntu
 bash brazo_kinova/simular_brazo_wsl.sh --workspace "$HOME/ros2_ws"
 ```
 
@@ -121,7 +121,7 @@ También admite `KINOVA_WS` como variable de entorno Linux, `--sin-rviz`,
 `--sin-gui` y `--help`. Por ejemplo, desde PowerShell:
 
 ```powershell
-.\brazo_kinova\simular_brazo_wsl.cmd --workspace /home/semillero/ros2_ws
+.\brazo_kinova\simular_brazo_wsl.cmd --workspace /home/tu_usuario/ros2_ws
 ```
 
 Para usar otra distribución, define `KINOVA_WSL_DISTRO` en Windows. La GUI y ROS

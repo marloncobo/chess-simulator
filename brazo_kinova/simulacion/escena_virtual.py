@@ -251,8 +251,14 @@ def crear_nodo(config, incluir_pieza=True):
             solicitud.scene.is_diff = True
             solicitud.scene.robot_state.is_diff = True
             solicitud.scene.world.collision_objects = objetos(self.config, incluir_pieza)
-            futuro = self.aplicar.call_async(solicitud)
-            rclpy.spin_until_future_complete(self, futuro, timeout_sec=10)
+            # Al descubrir servicios DDS en WSL puede perderse la primera respuesta.
+            # ADD con los mismos IDs reemplaza los objetos iniciales sin duplicarlos.
+            for espera in (2, 3, 5):
+                futuro = self.aplicar.call_async(solicitud)
+                rclpy.spin_until_future_complete(self, futuro, timeout_sec=espera)
+                if futuro.done():
+                    break
+                self.aplicar.remove_pending_request(futuro)
             if not futuro.done() or not futuro.result().success:
                 raise RuntimeError('MoveIt no confirmó la incorporación de los objetos.')
             self.publicador.publish(self.marcadores)

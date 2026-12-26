@@ -6,23 +6,17 @@ carga los entornos en la terminal de Ubuntu.
 
 ## Arrancar la simulación
 
-Desde PowerShell en Windows.
-
-```powershell
-.\brazo_kinova\simular_brazo_wsl.cmd
-.\brazo_kinova\simular_brazo_wsl.cmd --workspace /home/tu_usuario/ros2_ws
-```
-
-Desde Ubuntu. Elige un solo lanzador por sesión.
+En [Ubuntu 22.04 nativo](../INSTALACION_UBUNTU.md), ejecutar una sola opción por sesión.
 
 ```bash
+# Partida con las 32 piezas, sin cámaras
+bash brazo_kinova/simular_brazo.sh --stockfish /usr/games/stockfish
+
+# Prueba manual con tres piezas editables
 bash brazo_kinova/simular_brazo.sh
-bash brazo_kinova/simular_brazo_wsl.sh --workspace "$HOME/kinova_revision/ros2_ws"
 ```
 
-En la ventana XYZ, prueba **Mover entre casillas** con **e4 → e5**.
-Consulta la [guía de simulación](../KINOVA_SIMULACION_WSL.md) para WSL, los
-ajustes de la escena y las opciones `--sin-gui`, `--sin-rviz` y `--sin-tablero`.
+En modo manual, probar **Mover entre casillas** con **e4 → e5**. Para Windows, ver [Configuración de WSL](../CONFIGURACION_WSL.md).
 
 ## Consultar posiciones y previsualizar el ciclo
 
@@ -52,7 +46,7 @@ Desde Ubuntu, con el entorno ROS cargado. La evaluación consulta MoveIt en
 una sesión simulada y escribe un informe de alcance sin ejecutar movimientos.
 
 ```bash
-python3 -m brazo_kinova.simulacion.evaluar_alcance --workspace "$HOME/kinova_revision/ros2_ws"
+python3 -m brazo_kinova.simulacion.evaluar_alcance --workspace "${KINOVA_WS:-$HOME/ros2_ws}"
 ```
 
 Consulta el [informe de alcance](../ALCANCE_KINOVA_LITE.md) para las opciones

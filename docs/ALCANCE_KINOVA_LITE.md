@@ -56,7 +56,7 @@ En Ubuntu, desde la raíz del proyecto, con ROS y el workspace cargados:
 
 ```bash
 source /opt/ros/humble/setup.bash
-source ~/kinova_revision/ros2_ws/install/setup.bash
+source "${KINOVA_WS:-$HOME/ros2_ws}/install/setup.bash"
 python3 -m brazo_kinova.simulacion.evaluar_alcance
 ```
 

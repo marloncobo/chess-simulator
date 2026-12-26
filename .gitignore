@@ -18,3 +18,6 @@ metricas/v1-4/weights/
 /resultados/*.jpg
 /resultados/*.png
 /resultados/precision_calibracion*.json
+
+# Configuración personal del colaborador
+/CONTEXTO_LOCAL.md

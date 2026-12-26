@@ -43,7 +43,7 @@ Esta prueba simula tanto las observaciones del tablero como la respuesta del mot
 Ajusta la ruta y pega el bloque completo en PowerShell. La prueba envía la posición tras `e2e4` al motor por UCI y comprueba la legalidad de la respuesta.
 
 ```powershell
-$env:STOCKFISH_EXE = "C:\Users\Usuario\Desktop\stockfish\stockfish-windows-x86-64-universal.exe"
+$env:STOCKFISH_EXE = "$HOME\Desktop\stockfish\stockfish-windows-x86-64-universal.exe"
 @'
 import os
 import chess

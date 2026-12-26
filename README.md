@@ -1,12 +1,22 @@
 # Chess Simulator
 
-Detección de piezas de ajedrez mediante cámara y representación en Pygame.
+Visión artificial, ajedrez con Stockfish y simulación de un Kinova Gen3 Lite con MoveIt y RViz.
+
+## Inicio en Ubuntu 22.04 nativo
+
+Consultar el [contexto del proyecto](CONTEXTO.md) y la [instalación en Ubuntu](docs/INSTALACION_UBUNTU.md). Desde la raíz del clon, con ROS 2 Humble y Kortex preparados, iniciar una partida sin cámaras con hardware ficticio.
+
+```bash
+bash brazo_kinova/simular_brazo.sh --stockfish /usr/games/stockfish
+```
+
+Para Windows, consultar la [guía opcional de WSL](docs/CONFIGURACION_WSL.md). Los ejemplos de visión en PowerShell usan el entorno virtual de Windows.
 
 ## Comandos
 
 Consulta el [índice de comandos](docs/comandos/README.md) para instalar dependencias, configurar las cámaras y probar Stockfish.
 
-## Iniciar
+## Iniciar la visión en Windows
 
 Desde la carpeta del proyecto, usando el entorno existente:
 
@@ -303,3 +313,24 @@ En una promoción, coloca la pieza indicada por la letra final de la jugada UCI
 Si el motor falla, pulsa **E** en Pygame para reintentar. **Esc** cierra la sesión.
 La respuesta física se realiza a mano. Para iniciar otra partida, cierra y vuelve
 a abrir la sesión.
+
+### Partida con Kinova ficticio sin cámaras
+
+En Ubuntu con ROS Humble, instala python-chess en el Python del lanzador y usa
+la ruta del ejecutable Linux de Stockfish.
+
+```bash
+bash brazo_kinova/simular_brazo.sh --stockfish /usr/games/stockfish
+```
+
+Usa un dominio ROS exclusivo de la simulación (73 por defecto). La opción
+carga la posición inicial en memoria. Escribe origen y destino de blancas
+(por ejemplo, e2 y e4) y pulsa **Mover entre casillas**. El brazo simulado
+ejecuta ambos colores. La escena elimina la víctima antes del agarre,
+también al paso. El turno vuelve tras la retirada y la comprobación del
+inventario. Ante un fallo de ciclo reinicia la simulación. El enroque y la
+promoción quedan fuera de este modo y detienen la partida si los elige el motor.
+
+Para probar con respuestas deterministas sin ejecutable UCI ni cámaras,
+ejecuta `python3 -m unittest tests.test_partida_simulada`. La prueba de la
+GUI requiere cargar antes el entorno de ROS Humble.

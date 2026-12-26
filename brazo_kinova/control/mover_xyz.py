@@ -316,6 +316,10 @@ class Brazo(Node):
         destino = Pose()
         destino.position.x, destino.position.y, destino.position.z = x, y, z
         destino.orientation = orientacion_abajo().orientation
+        # En la formación inicial los dedos abiertos caben entre peones a 45°.
+        if preparar and getattr(self, "agarre_diagonal", False) and permitir_giro:
+            destino.orientation.x = math.cos(math.pi / 8)
+            destino.orientation.y = math.sin(math.pi / 8)
         if not preparar:
             destino.orientation = q  # conserva la orientación ya preparada, sin reajustar la muñeca
 
@@ -694,6 +698,8 @@ class Brazo(Node):
 
 
 class App:
+    partida = None
+
     def __init__(self, root, brazo, tablero=None, reiniciar=None):
         self.root, self.brazo = root, brazo
         self.resultados = queue.Queue()
@@ -796,7 +802,7 @@ class App:
             self.boton_traslado.grid(row=3, column=0, columnspan=4, pady=(6, 0))
             self.bloquear(True)
             self.estado.config(text="Cargando piezas en MoveIt…", foreground="#1565c0")
-            self.esperar_escena(self.tablero_editable.cargar, self.iniciar_tablero)
+            self.esperar_escena(self.tablero_editable.cargar, self.iniciar_tablero, reintentos=2)
         if reiniciar is not None:
             ttk.Button(marco, text="Reiniciar simulación", command=reiniciar).grid(
                 row=13, column=0, columnspan=4, pady=(10, 0))
@@ -809,7 +815,18 @@ class App:
                 resultado()
             else:
                 self.terminado(resultado)
+        if self.partida and self.partida.estado == "motor":
+            self.partida.actualizar()
+            if self.partida.estado == "colocar":
+                self.mover_entre_casillas(self.partida.ultima_jugada)
+            elif self.partida.estado == "error":
+                self.detener_partida("Falló Stockfish.")
         self.root.after(100, self.recibir)
+
+    def detener_partida(self, mensaje):
+        self.partida.estado = "detenida"
+        self.bloquear(False)
+        self.estado.config(text=mensaje + " Reinicia la simulación.", foreground="#c62828")
 
     @property
     def pieza_en_pinza(self):
@@ -856,6 +873,11 @@ class App:
     def iniciar_tablero(self, _respuesta):
         self.refrescar_tablero()
         self.bloquear(False)
+        if self.partida:
+            self.partida.iniciar(self.tablero_editable)
+            self.bloquear(False)
+            self.estado.config(text=self.partida.mensaje, foreground="#2e7d32")
+            return
         self.estado.config(text="Tablero listo. Elige dos casillas o edita las piezas.", foreground="#2e7d32")
 
     def refrescar_tablero(self):
@@ -866,7 +888,7 @@ class App:
             self.inventario.insert("", "end", iid=casilla, values=(casilla, pieza.tipo, pieza.color))
 
     def editar_pieza(self, quitar=False):
-        if self.en_movimiento or self.escena_incierta or self.pieza_en_pinza:
+        if self.partida or self.en_movimiento or self.escena_incierta or self.pieza_en_pinza:
             return
         tablero = self.tablero_editable
         casilla = self.casilla_editor.get()
@@ -896,7 +918,7 @@ class App:
         self.bloquear(True)
         self.esperar_escena(aplicar, confirmar)
 
-    def esperar_escena(self, solicitar, confirmar):
+    def esperar_escena(self, solicitar, confirmar, *, reintentos=0):
         # Los servicios ROS se completan fuera del hilo de Tk.
         token = object()
         self.operacion_escena = token
@@ -907,6 +929,10 @@ class App:
                 return
             self.operacion_escena = None
             self.root.after_cancel(alarma)
+            # Solo la carga inicial con IDs fijos es repetible sin mover el brazo.
+            if futuro is None and reintentos:
+                self.esperar_escena(solicitar, confirmar, reintentos=reintentos - 1)
+                return
             try:
                 respuesta = futuro.result() if futuro is not None else None
                 if respuesta is None or not getattr(respuesta, "success", True):
@@ -934,7 +960,7 @@ class App:
         self.casillas[eje].insert(0, f"{valor + signo * PASO:.2f}")
 
     def mover(self, preparar=False, permitir_inclinacion=False):
-        if self.en_movimiento or self.escena_incierta or self.pieza_en_pinza:
+        if self.partida or self.en_movimiento or self.escena_incierta or self.pieza_en_pinza:
             return
         try:
             x, y, z = (float(self.casillas[eje].get()) for eje in "xyz")
@@ -952,30 +978,40 @@ class App:
         self.enviar_movimiento((x, z, y), f"Moviendo{modo} a ({x}, {y}, {z})…", preparar,
                                self.permitir_curva.get(), permitir_inclinacion=permitir_inclinacion)
 
-    def mover_entre_casillas(self):
+    def mover_entre_casillas(self, respuesta=None):
         from brazo_kinova.control.agarre import secuencia
 
         if self.en_movimiento or self.escena_incierta or self.pieza_en_pinza:
+            return
+        if self.partida and self.partida.estado != ("colocar" if respuesta else "jugador"):
             return
         origen = self.origen.get().strip().lower()
         destino = self.destino.get().strip().lower()
         tablero = self.tablero_editable
         try:
+            captura = None
+            if self.partida:
+                if not self.brazo.pinza_simulada or not self.brazo.listo() or not self.brazo.pinza.server_is_ready():
+                    raise ValueError("El simulador no está listo.")
+                origen, destino, captura = self.partida.preparar(tablero, respuesta or origen + destino)
             pasos = secuencia(origen, destino, {}, self.base_tablero, self.agarre)
             pieza = tablero.piezas.get(origen)
             if pieza is None:
                 raise ValueError(f"No hay pieza en {origen}.")
             ocupante = tablero.piezas.get(destino)
-            if ocupante is not None:
+            if ocupante is not None and captura != destino:
                 raise ValueError(f"{destino} está ocupada: {ocupante.tipo} {ocupante.color.lower()}.")
         except ValueError as error:
-            self.estado.config(text=str(error), foreground="#c62828")
+            if self.partida and self.partida.estado != "jugador":
+                self.detener_partida(str(error))
+            else:
+                self.estado.config(text=str(error), foreground="#c62828")
             return
-        if not self.brazo.listo():
+        if not self.partida and not self.brazo.listo():
             self.estado.config(text="MoveIt todavía no está listo.", foreground="#c62828")
             return
 
-        if not self.brazo.pinza.server_is_ready():
+        if not self.partida and not self.brazo.pinza.server_is_ready():
             self.estado.config(text="El controlador de la pinza todavía no está listo.",
                                foreground="#c62828")
             return
@@ -989,7 +1025,19 @@ class App:
             pasos.insert(-1, ("h", "retirarse por encima del centro del tablero", "preparar", centro))
         self.origen_ciclo, self.destino_ciclo, self.pieza_ciclo = origen, destino, pieza
         self.pasos_ciclo.extend(pasos)
-        self.enviar_paso()
+        if captura:
+            victima = tablero.piezas[captura]
+
+            def retirada(_respuesta):
+                del tablero.piezas[captura]
+                tablero.borradas.add(victima.id)
+                self.refrescar_tablero()
+                self.enviar_paso()
+
+            self.bloquear(True)
+            self.esperar_escena(lambda: tablero.quitar(victima), retirada)
+        else:
+            self.enviar_paso()
 
     def habilitar_contacto(self):
         from brazo_kinova.simulacion.tablero_editable import permitir_contacto
@@ -1063,12 +1111,18 @@ class App:
         self.en_movimiento = activo
         bloqueado = activo or self.escena_incierta or self.pieza_en_pinza
         estado = "disabled" if bloqueado else "normal"
+        traslado = estado
+        if self.partida:
+            if self.partida.estado != "jugador":
+                traslado = "disabled"
+            estado = "disabled"
+            bloqueado = True
         self.boton.config(state=estado)
         self.preparar.config(state=estado)
         if self.boton_inclinacion is not None:
             self.boton_inclinacion.config(state=estado)
         if self.boton_traslado is not None:
-            self.boton_traslado.config(state=estado)
+            self.boton_traslado.config(state=traslado)
             for boton in (self.boton_editar, self.boton_quitar):
                 boton.config(state=estado)
             for selector in (self.casilla_editor, self.tipo_pieza, self.color_pieza):
@@ -1088,7 +1142,7 @@ class App:
 
     def pinza(self, abrir):
         """Abre o cierra la pinza; mientras tanto no se aceptan otras órdenes."""
-        if self.en_movimiento or self.escena_incierta or self.pieza_en_pinza:
+        if self.partida or self.en_movimiento or self.escena_incierta or self.pieza_en_pinza:
             return
         self.bloquear(True)
         self.estado.config(text="Abriendo pinza…" if abrir else "Cerrando pinza…", foreground="#1565c0")
@@ -1131,6 +1185,18 @@ class App:
                     color = "#c62828"
 
                 def finalizar():
+                    if self.partida:
+                        if not exito or self.ciclo_cancelado:
+                            self.detener_partida(mensaje)
+                            return
+                        try:
+                            self.partida.confirmar(self.tablero_editable)
+                        except ValueError as error:
+                            self.detener_partida(str(error))
+                            return
+                        self.bloquear(False)
+                        self.estado.config(text=self.partida.mensaje, foreground=color)
+                        return
                     self.bloquear(False)
                     self.estado.config(text=mensaje, foreground=color)
 
@@ -1169,7 +1235,12 @@ def main():
     parser.add_argument("--tablero-virtual", action="store_true",
                         help="Habilita el traslado entre casillas en hardware ficticio")
     parser.add_argument("--reinicio-gestionado", action="store_true", help=argparse.SUPPRESS)
+    parser.add_argument("--stockfish", help="Ejecutable UCI para el lanzador ficticio de WSL")
     args = parser.parse_args()
+    if args.stockfish and not (args.simulado and args.tablero_virtual and
+                               os.environ.get("KINOVA_FICTICIO") == "1" and
+                               os.environ.get("ROS_LOCALHOST_ONLY") == "1"):
+        parser.error("Usa simular_brazo_wsl.sh --stockfish RUTA con tablero y hardware ficticio.")
     if (args.reinicio_gestionado or args.tablero_virtual) and not args.simulado:
         parser.error("El tablero virtual y el reinicio gestionado requieren --simulado.")
     tablero = None
@@ -1177,6 +1248,9 @@ def main():
         from brazo_kinova.simulacion.escena_virtual import CONFIG, cargar_config
 
         tablero = cargar_config(CONFIG)
+        if args.stockfish:
+            from brazo_kinova.simulacion.partida import PartidaSimulada, iniciales
+            tablero["piezas_editables"] = iniciales()
     # Ctrl + C lo gestiona la ventana (cerrándola); el manejador de rclpy solo
     # apagaría ROS y dejaría la ventana abierta y sin respuesta.
     rclpy.init(signal_handler_options=SignalHandlerOptions.NO)
@@ -1188,6 +1262,7 @@ def main():
     hilo = threading.Thread(target=executor.spin, daemon=True)
     hilo.start()
     salida = 0
+    partida = None
     try:
         root = tk.Tk()
 
@@ -1196,7 +1271,14 @@ def main():
             salida = CODIGO_REINICIO_SIMULACION
             root.destroy()
 
-        App(root, brazo, tablero, reiniciar=reiniciar if args.reinicio_gestionado else None)
+        app = App(root, brazo, tablero, reiniciar=reiniciar if args.reinicio_gestionado else None)
+        if args.stockfish:
+            # Agarrar más arriba evita rozar la hilera contigua al cerrar.
+            app.agarre["agarre_y"] = app.agarre["colocacion_y"] = 0.145
+            brazo.agarre_diagonal = True
+            app.permitir_giro.set(True)
+            app.permitir_inclinacion_ciclo.set(True)
+            app.partida = partida = PartidaSimulada(args.stockfish)
         root.protocol("WM_DELETE_WINDOW", root.destroy)   # la X cierra el programa
         # Ctrl + C y Ctrl + Z (en la terminal o en la ventana) cierran la
         # interfaz, igual que la X. Ctrl + Z normalmente solo pausa el
@@ -1213,6 +1295,8 @@ def main():
         latido()
         root.mainloop()
     finally:
+        if partida:
+            partida.cerrar()
         brazo.cerrando = True
         brazo.cancelar()
         executor.shutdown()

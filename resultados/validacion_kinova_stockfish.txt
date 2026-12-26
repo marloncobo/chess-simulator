@@ -1,0 +1,94 @@
+Stockfish 14.1 / ROS Humble / WSL Ubuntu 22.04
+Dominio ROS: 89. Para cerrar todo: cierra la GUI o pulsa Ctrl+C.
+[ros2_control_node-1] [INFO] [1797732802.557898060] [resource_manager]: Successful 'activate' of hardware 'GenericSystem'
+TEST 0 ('inicio', None, 'Cargando piezas en MoveIt…', 32, 'disabled')
+TEST 0 ('jugador', None, 'Blancas. Indica origen y destino y pulsa Mover.', 32, 'normal')
+TEST 1 ('traslado', None, 'a) preparar pinza hacia abajo sobre e2…', 32, 'disabled')
+[move_group-1] [INFO] [1797732817.128548598] [moveit_move_group_default_capabilities.execute_trajectory_action_capability]: Execution completed: SUCCEEDED
+TEST 6 ('traslado', None, 'a) abrir pinza…', 32, 'disabled')
+TEST 6 ('traslado', None, 'b) bajar a la altura de agarre en e2…', 32, 'disabled')
+[move_group-1] [INFO] [1797732818.603731508] [moveit_move_group_default_capabilities.execute_trajectory_action_capability]: Execution completed: SUCCEEDED
+TEST 7 ('traslado', None, 'c) cerrar pinza…', 32, 'disabled')
+TEST 8 ('traslado', None, 'd) subir a la aproximación en e2…', 31, 'disabled')
+[move_group-1] [INFO] [1797732820.233889977] [moveit_move_group_default_capabilities.execute_trajectory_action_capability]: Execution completed: SUCCEEDED
+TEST 9 ('traslado', None, 'e) ir a e4 a la altura de aproximación…', 31, 'disabled')
+[move_group-1] [INFO] [1797732822.542574637] [moveit_move_group_default_capabilities.execute_trajectory_action_capability]: Execution completed: SUCCEEDED
+TEST 11 ('traslado', None, 'f) bajar a la altura de colocación en e4…', 31, 'disabled')
+[move_group-1] [INFO] [1797732823.787595677] [moveit_move_group_default_capabilities.execute_trajectory_action_capability]: Execution completed: SUCCEEDED
+TEST 13 ('traslado', None, 'g) abrir pinza…', 31, 'disabled')
+TEST 13 ('traslado', None, 'h) subir a la aproximación en e4…', 32, 'disabled')
+[move_group-1] [INFO] [1797732825.903701343] [moveit_move_group_default_capabilities.execute_trajectory_action_capability]: Execution completed: SUCCEEDED
+TEST 15 ('traslado', None, 'h) retirarse por encima del centro del tablero…', 32, 'disabled')
+[move_group-1] [INFO] [1797732829.602702904] [moveit_move_group_default_capabilities.execute_trajectory_action_capability]: Execution completed: SUCCEEDED
+TEST 18 ('traslado', None, 'h) volver a la posición segura…', 32, 'disabled')
+[move_group-1] [INFO] [1797732832.787796404] [moveit_move_group_default_capabilities.execute_trajectory_action_capability]: Execution completed: SUCCEEDED
+TEST 21 ('motor', 'e2e4', 'Stockfish está pensando', 32, 'disabled')
+TEST 22 ('traslado', 'c7c5', 'a) preparar pinza hacia abajo sobre c7…', 32, 'disabled')
+[move_group-1] [INFO] [1797732835.547709252] [moveit_move_group_default_capabilities.execute_trajectory_action_capability]: Execution completed: SUCCEEDED
+TEST 24 ('traslado', 'c7c5', 'a) abrir pinza…', 32, 'disabled')
+TEST 25 ('traslado', 'c7c5', 'b) bajar a la altura de agarre en c7…', 32, 'disabled')
+[move_group-1] [INFO] [1797732837.666706435] [moveit_move_group_default_capabilities.execute_trajectory_action_capability]: Execution completed: SUCCEEDED
+TEST 26 ('traslado', 'c7c5', 'c) cerrar pinza…', 32, 'disabled')
+TEST 27 ('traslado', 'c7c5', 'd) subir a la aproximación en c7…', 31, 'disabled')
+[move_group-1] [INFO] [1797732840.053565784] [moveit_move_group_default_capabilities.execute_trajectory_action_capability]: Execution completed: SUCCEEDED
+TEST 29 ('traslado', 'c7c5', 'e) ir a c5 a la altura de aproximación…', 31, 'disabled')
+[move_group-1] [INFO] [1797732841.790582035] [moveit_move_group_default_capabilities.execute_trajectory_action_capability]: Execution completed: SUCCEEDED
+TEST 30 ('traslado', 'c7c5', 'f) bajar a la altura de colocación en c5…', 31, 'disabled')
+[move_group-1] [INFO] [1797732843.146608897] [moveit_move_group_default_capabilities.execute_trajectory_action_capability]: Execution completed: SUCCEEDED
+TEST 32 ('traslado', 'c7c5', 'g) abrir pinza…', 31, 'disabled')
+TEST 32 ('traslado', 'c7c5', 'h) subir a la aproximación en c5…', 32, 'disabled')
+[move_group-1] [INFO] [1797732845.132514869] [moveit_move_group_default_capabilities.execute_trajectory_action_capability]: Execution completed: SUCCEEDED
+TEST 34 ('traslado', 'c7c5', 'h) retirarse por encima del centro del tablero…', 32, 'disabled')
+[move_group-1] [INFO] [1797732847.679640641] [moveit_move_group_default_capabilities.execute_trajectory_action_capability]: Execution completed: SUCCEEDED
+TEST 36 ('traslado', 'c7c5', 'h) volver a la posición segura…', 32, 'disabled')
+[move_group-1] [INFO] [1797732850.826591753] [moveit_move_group_default_capabilities.execute_trajectory_action_capability]: Execution completed: SUCCEEDED
+TEST 39 ('jugador', 'c7c5', 'Blancas. Indica origen y destino y pulsa Mover.', 32, 'normal')
+[ros2_control_node-1] [INFO] [1797732851.108730770] [resource_manager]: Successful 'deactivate' of hardware 'GenericSystem'
+[INFO] [move_group-1]: process has finished cleanly [pid 3942]
+Stockfish 14.1 / ROS Humble / WSL Ubuntu 22.04
+Dominio ROS: 88. Para cerrar todo: cierra la GUI o pulsa Ctrl+C.
+[ros2_control_node-1] [INFO] [1797732824.095094769] [resource_manager]: Successful 'activate' of hardware 'GenericSystem'
+TEST 0 ('jugador', None, 'Blancas. Indica origen y destino y pulsa Mover.', 32, 'normal')
+TEST 0 ('traslado', None, 'a) preparar pinza hacia abajo sobre e4…', 31, 'disabled')
+[move_group-1] [INFO] [1797732841.459475597] [moveit_move_group_default_capabilities.execute_trajectory_action_capability]: Execution completed: SUCCEEDED
+TEST 6 ('traslado', None, 'a) abrir pinza…', 31, 'disabled')
+TEST 6 ('traslado', None, 'b) bajar a la altura de agarre en e4…', 31, 'disabled')
+[move_group-1] [INFO] [1797732843.005402951] [moveit_move_group_default_capabilities.execute_trajectory_action_capability]: Execution completed: SUCCEEDED
+TEST 7 ('traslado', None, 'c) cerrar pinza…', 31, 'disabled')
+TEST 8 ('traslado', None, 'd) subir a la aproximación en e4…', 30, 'disabled')
+[move_group-1] [INFO] [1797732844.785375960] [moveit_move_group_default_capabilities.execute_trajectory_action_capability]: Execution completed: SUCCEEDED
+TEST 9 ('traslado', None, 'e) ir a d5 a la altura de aproximación…', 30, 'disabled')
+[move_group-1] [INFO] [1797732845.982710648] [moveit_move_group_default_capabilities.execute_trajectory_action_capability]: Execution completed: SUCCEEDED
+TEST 10 ('traslado', None, 'f) bajar a la altura de colocación en d5…', 30, 'disabled')
+[move_group-1] [INFO] [1797732847.427476960] [moveit_move_group_default_capabilities.execute_trajectory_action_capability]: Execution completed: SUCCEEDED
+TEST 12 ('traslado', None, 'g) abrir pinza…', 30, 'disabled')
+TEST 12 ('traslado', None, 'h) subir a la aproximación en d5…', 31, 'disabled')
+[move_group-1] [INFO] [1797732849.415688758] [moveit_move_group_default_capabilities.execute_trajectory_action_capability]: Execution completed: SUCCEEDED
+TEST 14 ('traslado', None, 'h) retirarse por encima del centro del tablero…', 31, 'disabled')
+[move_group-1] [INFO] [1797732851.629358018] [moveit_move_group_default_capabilities.execute_trajectory_action_capability]: Execution completed: SUCCEEDED
+TEST 16 ('traslado', None, 'h) volver a la posición segura…', 31, 'disabled')
+[move_group-1] [INFO] [1797732854.735625057] [moveit_move_group_default_capabilities.execute_trajectory_action_capability]: Execution completed: SUCCEEDED
+TEST 19 ('motor', 'e4d5', 'Stockfish está pensando', 31, 'disabled')
+TEST 20 ('traslado', 'd8d5', 'Stockfish está pensando', 31, 'disabled')
+TEST 20 ('traslado', 'd8d5', 'a) preparar pinza hacia abajo sobre d8…', 30, 'disabled')
+[move_group-1] [INFO] [1797732858.551445449] [moveit_move_group_default_capabilities.execute_trajectory_action_capability]: Execution completed: SUCCEEDED
+TEST 23 ('traslado', 'd8d5', 'a) abrir pinza…', 30, 'disabled')
+TEST 23 ('traslado', 'd8d5', 'b) bajar a la altura de agarre en d8…', 30, 'disabled')
+[move_group-1] [INFO] [1797732861.186477667] [moveit_move_group_default_capabilities.execute_trajectory_action_capability]: Execution completed: SUCCEEDED
+TEST 26 ('traslado', 'd8d5', 'c) cerrar pinza…', 30, 'disabled')
+TEST 26 ('traslado', 'd8d5', 'd) subir a la aproximación en d8…', 29, 'disabled')
+[move_group-1] [INFO] [1797732864.744870441] [moveit_move_group_default_capabilities.execute_trajectory_action_capability]: Execution completed: SUCCEEDED
+TEST 29 ('traslado', 'd8d5', 'e) ir a d5 a la altura de aproximación…', 29, 'disabled')
+[move_group-1] [INFO] [1797732867.103489605] [moveit_move_group_default_capabilities.execute_trajectory_action_capability]: Execution completed: SUCCEEDED
+TEST 31 ('traslado', 'd8d5', 'f) bajar a la altura de colocación en d5…', 29, 'disabled')
+[move_group-1] [INFO] [1797732868.516537467] [moveit_move_group_default_capabilities.execute_trajectory_action_capability]: Execution completed: SUCCEEDED
+TEST 33 ('traslado', 'd8d5', 'g) abrir pinza…', 29, 'disabled')
+TEST 34 ('traslado', 'd8d5', 'h) subir a la aproximación en d5…', 30, 'disabled')
+[move_group-1] [INFO] [1797732870.637350970] [moveit_move_group_default_capabilities.execute_trajectory_action_capability]: Execution completed: SUCCEEDED
+TEST 35 ('traslado', 'd8d5', 'h) retirarse por encima del centro del tablero…', 30, 'disabled')
+[move_group-1] [INFO] [1797732872.816614179] [moveit_move_group_default_capabilities.execute_trajectory_action_capability]: Execution completed: SUCCEEDED
+TEST 37 ('traslado', 'd8d5', 'h) volver a la posición segura…', 30, 'disabled')
+[move_group-1] [INFO] [1797732875.949300976] [moveit_move_group_default_capabilities.execute_trajectory_action_capability]: Execution completed: SUCCEEDED
+TEST 40 ('jugador', 'd8d5', 'Blancas. Indica origen y destino y pulsa Mover.', 30, 'normal')
+[ros2_control_node-1] [INFO] [1797732876.208150598] [resource_manager]: Successful 'deactivate' of hardware 'GenericSystem'
+[INFO] [move_group-1]: process has finished cleanly [pid 4370]
